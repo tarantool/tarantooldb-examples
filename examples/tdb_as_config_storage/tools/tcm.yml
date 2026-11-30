@@ -14,6 +14,8 @@ storage:
             - tarantool-config-storage-3:3301
 security:
   bootstrap-password: secret
+  signature-private-key-file: /app/tarantooldb/certs/tcm-signature.pem
+  encryption-key-file: /app/tarantooldb/certs/tcm-encryption.key
 
 cluster:
   tt-command: /app/tarantooldb/tt
