@@ -2,6 +2,7 @@ SHELL := /bin/bash
 
 .SILENT: start
 start:
+	bash certs/gen.sh
 	docker network create tarantooldb_network
 	cd tools \
 		&& docker compose up -d --build \

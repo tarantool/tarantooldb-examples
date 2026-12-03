@@ -14,6 +14,7 @@ endif
 
 .SILENT: start
 start:
+	bash certs/gen.sh
 	docker network create tarantooldb_network
 	cd config_storage \
 		&& $(DOCKER_COMPOSE) up -d \
