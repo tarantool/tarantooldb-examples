@@ -98,6 +98,13 @@ chmod 666 "$ETCD_DIR"/*.pem
 chmod 666 "$TARANTOOL_DIR"/*.pem
 chmod 666 "$TCM_DIR"/*.pem
 
+# Ключи безопасности TCM (нужны начиная с TCM 1.12.0): ключ подписи конфигураций
+# (RSA PKCS#1) и ключ шифрования секретов (AES-256, 32 байта). Флаг -traditional
+# нужен, потому что OpenSSL 3.x по умолчанию создаёт ключ в формате PKCS#8.
+openssl genrsa -traditional -out "$TCM_DIR/tcm-signature.pem" 2048
+openssl rand -out "$TCM_DIR/tcm-encryption.key" 32
+chmod 600 "$TCM_DIR/tcm-signature.pem" "$TCM_DIR/tcm-encryption.key"
+
 echo ""
 echo "All certificates generated successfully"
 echo ""
@@ -106,3 +113,5 @@ echo "ca/root-ca.pem"
 echo "etcd/{client,peer,server}.{pem,-key.pem}"
 echo "tarantool/{client,server,metrics}.{pem,-key.pem}"
 echo "tcm/server.{pem,-key.pem}"
+echo "tcm/tcm-signature.pem"
+echo "tcm/tcm-encryption.key"

@@ -21,6 +21,8 @@ storage:
         key-file: /certs/etcd/client-key.pem
 security:
   bootstrap-password: secret
+  signature-private-key-file: /certs/tcm/tcm-signature.pem
+  encryption-key-file: /certs/tcm/tcm-encryption.key
 
 cluster:
   tt-command: /app/tarantooldb/tt

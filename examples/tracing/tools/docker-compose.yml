@@ -35,6 +35,7 @@ services:
       - "8081:8081"
     volumes:
       - ./tcm.yml:/app/tarantooldb/tcm.yml
+      - ../certs:/app/tarantooldb/certs:ro
       - ../cluster/config.yml:/app/tarantooldb/config.yml
     command: ./tcm -c tcm.yml
 

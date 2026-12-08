@@ -1,5 +1,3 @@
 examples/tarantool_clusters_federation/bin/*
-examples/traffic_encryption/certs/**/*.pem
-examples/traffic_encryption/certs/**/*.srl
 /examples/go_grpc/_local/tcm/
 /examples/grpc_gateway*/_local/tcm/
