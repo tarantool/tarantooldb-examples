@@ -16,6 +16,7 @@ HOSTNAMES=(
   "etcd2"
   "etcd3"
   "tcm"
+  "worker-1"
 )
 
 BASE_DIR="$(dirname "$0")"
@@ -23,8 +24,9 @@ CA_DIR="$BASE_DIR/ca"
 ETCD_DIR="$BASE_DIR/etcd"
 TARANTOOL_DIR="$BASE_DIR/tarantool"
 TCM_DIR="$BASE_DIR/tcm"
+WORKER_DIR="$BASE_DIR/worker"
 
-mkdir -p "$CA_DIR" "$ETCD_DIR" "$TARANTOOL_DIR" "$TCM_DIR"
+mkdir -p "$CA_DIR" "$ETCD_DIR" "$TARANTOOL_DIR" "$TCM_DIR" "$WORKER_DIR"
 
 # Создаем корневой сертификат
 echo "Generating root CA..."
@@ -93,10 +95,14 @@ generate_cert "etcd-server" "server" "$ETCD_DIR"
 generate_cert "etcd-peer" "peer" "$ETCD_DIR"
 generate_cert "etcd-client" "client" "$ETCD_DIR"
 
+echo "Generating worker certificates..."
+generate_cert "worker" "server" "$WORKER_DIR"
+
 chmod 666 "$CA_DIR"/*.pem
 chmod 666 "$ETCD_DIR"/*.pem
 chmod 666 "$TARANTOOL_DIR"/*.pem
 chmod 666 "$TCM_DIR"/*.pem
+chmod 666 "$WORKER_DIR"/*.pem
 
 # Ключи безопасности TCM (нужны начиная с TCM 1.12.0): ключ подписи конфигураций
 # (RSA PKCS#1) и ключ шифрования секретов (AES-256, 32 байта). Флаг -traditional
@@ -115,3 +121,4 @@ echo "tarantool/{client,server,metrics}.{pem,-key.pem}"
 echo "tcm/server.{pem,-key.pem}"
 echo "tcm/tcm-signature.pem"
 echo "tcm/tcm-encryption.key"
+echo "worker/server.{pem,-key.pem}"

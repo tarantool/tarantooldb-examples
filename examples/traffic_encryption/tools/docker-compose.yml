@@ -104,6 +104,7 @@ services:
     volumes:
       - ./tcm.yml:/app/tarantooldb/tcm.yml
       - ../cluster/config.yml:/app/tarantooldb/config.yml
+      - ../workers:/app/tarantooldb/workers:ro
       - ../certs/ca:/certs/ca:ro
       - ../certs/etcd:/certs/etcd:ro
       - ../certs/tarantool:/certs/tarantool:ro
