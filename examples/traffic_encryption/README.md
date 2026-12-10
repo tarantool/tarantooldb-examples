@@ -433,6 +433,8 @@ initial-settings:
 curl -k https://localhost:9080/info
 ```
 
+Текст ошибки может выглядеть так:
+
 ```text
 curl: (56) OpenSSL SSL_read: OpenSSL/3.0.13: error:0A00045C:SSL routines::tlsv13 alert certificate required, errno 0
 ```
