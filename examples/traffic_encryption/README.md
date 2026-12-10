@@ -445,6 +445,8 @@ curl: (56) OpenSSL SSL_read: OpenSSL/3.0.13: error:0A00045C:SSL routines::tlsv13
 curl -k --cert certs/tarantool/client.pem --key certs/tarantool/client-key.pem https://localhost:9080/info
 ```
 
+Ответ может выглядеть так:
+
 ```json
 {"version":"0.0.1","uptime_seconds":42.591346153,"memory_usage_bytes":2851040,"extra_info":{"AppName":"traffic-encryption-worker"}}
 ```
