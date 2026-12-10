@@ -376,7 +376,7 @@ environment:
 2. В строке кластера **Tarantool DB Cluster** нажмите кнопку **...** (**Actions**) и выберите **Edit**.
 3. На шаге **General** нажмите **Next**.
 4. На шаге **Configuration storage** нажмите **Next**.
-5. На шаге **Tarantool connection** установите флажок **Enable SSL for TDB workers**. Раскроется блок **TDB worker SSL**.
+5. На шаге **Tarantool connection** включите опцию **Enable SSL for TDB workers**. Раскроется блок **TDB worker SSL**.
 6. В блоке **TDB worker SSL** задайте сертификаты:
    * **Key file** — файл `/certs/tarantool/client-key.pem` (ключ клиентского сертификата TCM);
    * **Cert file** — файл `/certs/tarantool/client.pem` (клиентский сертификат TCM);
