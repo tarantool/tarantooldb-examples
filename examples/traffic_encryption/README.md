@@ -1,5 +1,7 @@
 # Шифрование трафика
 
+Пример обновлен в версии 3.4.0 — добавлена поддержка шифрования трафика для узла-обработчика.
+
 В этом примере показано, как настроить шифрование трафика для распределённой системы, состоящей из следующих компонентов:
 - клиентские приложения;
 - узлы кластера Tarantool DB;
@@ -13,6 +15,8 @@
 - между TCM и узлами Tarantool DB;
 - между TCM и etcd (backend store);
 - между узлами Tarantool DB и etcd (хранилище конфигурации кластера);
+- между TCM и узлами-обработчиками;
+- между узлами-обработчиками и etcd (хранилище конфигурации);
 - между пользователем и веб-интерфейсом TCM (HTTPS);
 - между узлами Tarantool DB и Prometheus (экспорт метрик по HTTPS).
 
@@ -62,6 +66,10 @@
   * `docker-compose.yml` — описание узлов кластера Tarantool DB;
 * `go/` — директория с файлами для создания подключения через Go-коннектор;
 * `python/` — директория с файлами для создания подключения через Python-коннектор;
+* `workers/` — директория с файлами для запуска узла-обработчика:
+  * `docker-compose.yml` — описание узла-обработчика;
+  * `http-server-config.yml` — конфигурация узла-обработчика;
+* `main.go` — исходный код узла-обработчика;
 * `tools/` — директория с файлами для запуска кластера etcd и средств мониторинга:
   * `grafana/` — директория, содержащая настройки для ведения мониторинга;
   * `prometheus/` — директория, содержащая настройки Prometheus для сбора и передачи метрик в Grafana;
@@ -76,6 +84,7 @@
 * 3000
 * 3301–3303
 * 8081
+* 9080
 * 9090
 
 Перейдите в папку с примером `traffic_encryption` и запустите стенд:
@@ -91,6 +100,7 @@ make start
    - 1 набор реплик на 2 хранилища;
    - 1 [Tarantool Cluster Manager](https://www.tarantool.io/docs/tdb/ru/3_x/getting_started#getting_started-tcm) (TCM);
 - кластера etcd из 3 узлов;
+- узла-обработчика (worker) c HTTPS-сервером мониторинга;
 - клиентских приложений для проверки подключения;
 - средств мониторинга — [Prometheus](https://prometheus.io/), [Grafana](https://grafana.com/).
 
@@ -115,7 +125,8 @@ make start
 Скрипт `./certs/gen.sh` генерирует все необходимые сертификаты с использованием единого корневого центра сертификации (CA):
 - для **Tarantool DB** — серверные и клиентские сертификаты, а также сертификат для HTTPS-сервера экспорта метрик;
 - для **etcd** — серверные и клиентские сертификаты, а также сертификат для peer-взаимодействия узлов в кластере etcd;
-- для **TCM** — серверный сертификат для HTTPS.
+- для **TCM** — серверный сертификат для HTTPS;
+- для **узлов-обработчиков** — серверный сертификат для HTTPS-сервера мониторинга.
 
 В разделах ниже описано, как настраивается шифрование для каждого из этих компонентов.
 
@@ -296,6 +307,149 @@ tarantool-connection:
 Ключ и сертификат клиента для команды `tt migrations` можно задать в параметрах `--tarantool-sslkeyfile` и
 `--tarantool-sslcertfile`.
 Для команд `tt replicaset` и `tt connect` эти параметры имеют названия `--sslkeyfile` и `--sslcertfile`.
+
+### Настройка узлов-обработчиков
+
+В стенде запускается один узел-обработчик (worker) `http-server-1` — минимальное Go-приложение,
+которое:
+
+* читает свою конфигурацию из etcd по защищенному (mTLS) соединению;
+* поднимает HTTPS-сервер мониторинга (instrumentation) с обязательной проверкой клиентского сертификата (mTLS).
+
+Для узла-обработчика шифруются два вида соединений:
+
+1. **worker → etcd** — подключение к хранилищу конфигурации узлов-обработчиков. Настраивается через переменные окружения в файле `workers/docker-compose.yml`.
+2. **TCM → worker** — подключение TCM к HTTPS-серверу мониторинга узла-обработчика. Настраивается в веб-интерфейсе TCM или в файле `tools/tcm.yml`.
+
+#### Настройка HTTPS-сервера мониторинга узла-обработчика
+
+HTTPS-сервер мониторинга настраивается в файле конфигурации узла-обработчика `workers/http-server-config.yml`
+(секция `config.roles.httpd.instrumentation`):
+
+```yaml
+config:
+    roles.httpd:
+        instrumentation:
+            listen: 0.0.0.0:9080
+            ssl_cert_file: /certs/worker/server.pem
+            ssl_key_file: /certs/worker/server-key.pem
+            # ssl_ca_file включает проверку клиентского сертификата (mTLS).
+            ssl_ca_file: /certs/ca/root-ca.pem
+```
+
+Параметр `ssl_ca_file` включает обязательную проверку клиентского сертификата, поэтому
+подключиться к серверу мониторинга сможет только клиент, предъявивший сертификат,
+подписанный корневым CA.
+
+#### Настройка подключения узла-обработчика к etcd
+
+Подключение узла-обработчика к etcd (хранилище конфигурации узлов-обработчиков) настраивается
+через переменные окружения в файле `workers/docker-compose.yml`:
+
+```yaml
+environment:
+  - TDB_WORKER_NAME=http-server-1
+  - TDB_WORKER_CONFIG_ETCD_ENDPOINTS=https://etcd1:2379,https://etcd2:2379,https://etcd3:2379
+  - TDB_WORKER_CONFIG_ETCD_PREFIX=/tdb-workers/tdb
+  - TDB_WORKER_HOST_NAME=127.0.0.1
+  - TDB_WORKER_CONFIG_ETCD_SSL_CA_FILE=/certs/ca/root-ca.pem
+  - TDB_WORKER_CONFIG_ETCD_SSL_SSL_CERT=/certs/etcd/client.pem
+  - TDB_WORKER_CONFIG_ETCD_SSL_SSL_KEY=/certs/etcd/client-key.pem
+```
+
+Здесь `TDB_WORKER_CONFIG_ETCD_SSL_CA_FILE` задает корневой CA для проверки серверного сертификата etcd,
+а `TDB_WORKER_CONFIG_ETCD_SSL_SSL_CERT` и `TDB_WORKER_CONFIG_ETCD_SSL_SSL_KEY` — собственный клиентский
+сертификат узла-обработчика для взаимной аутентификации (mTLS).
+
+#### Настройка подключения TCM к узлу-обработчику
+
+Подключение TCM к HTTPS-серверу мониторинга узла-обработчика можно настроить двумя способами:
+
+- через веб-интерфейс TCM;
+- в файле конфигурации `tools/tcm.yml`.
+
+##### Настройка через веб-интерфейс TCM
+
+Выполните следующие шаги:
+
+1. В TCM перейдите на вкладку **Clusters**.
+2. В строке кластера **Tarantool DB Cluster** нажмите кнопку **...** (**Actions**) и выберите **Edit**.
+3. На шаге **General** нажмите **Next**.
+4. На шаге **Configuration storage** нажмите **Next**.
+5. На шаге **Tarantool connection** включите опцию **Enable SSL for TDB workers**. Раскроется блок **TDB worker SSL**.
+6. В блоке **TDB worker SSL** задайте сертификаты:
+   * **Key file** — файл `/certs/tarantool/client-key.pem` (ключ клиентского сертификата TCM);
+   * **Cert file** — файл `/certs/tarantool/client.pem` (клиентский сертификат TCM);
+   * **CA file** — файл `/certs/ca/root-ca.pem` (доверенный CA для проверки серверного сертификата обработчика).
+
+   Необязательные поля:
+
+   * **Server name** — имя сервера, ожидаемое в сертификате обработчика. Задаётся, если оно отличается от адреса подключения (в примере не задаётся).
+   * **Insecure skip verify** — пропускать проверку серверного сертификата обработчика (в примере выключено);
+
+![Заполненные поля SSL-подключения к узлам-обработчикам](images/tcm-ssl-settings.png)
+
+7. Нажмите **Update**.
+
+После сохранения TCM будет подключаться к серверу мониторинга узла-обработчика по HTTPS с взаимной
+аутентификацией (mTLS).
+
+Перейдите обратно во вкладку **Stateboard**.
+
+Статус узла-обработчика должен смениться на зелёный (HEALTHY).
+
+![Узел-обработчик со статусом HEALTHY на вкладке Stateboard](images/tcm-green-stateboard.png)
+
+##### Настройка через файл конфигурации
+
+Ту же настройку можно задать в файле конфигурации `tools/tcm.yml`, в секции `worker-connection` (в этом примере она
+закомментирована, так как настройка выполняется через веб-интерфейс):
+
+```yaml
+initial-settings:
+  clusters:
+    ...
+    worker-connection:
+      ssl:
+        enabled: true
+        ca-file: /certs/ca/root-ca.pem
+        cert-file: /certs/tarantool/client.pem
+        key-file: /certs/tarantool/client-key.pem
+```
+
+> [!NOTE]
+> Те же настройки задаются и при создании кластера. Для этого во вкладке **Clusters**
+> нажмите кнопку **Add** и на шаге **Tarantool connection** включите опцию
+> **Enable SSL for TDB workers** и заполните раскрывшийся блок **TDB worker SSL**.
+
+#### Проверка подключения
+
+Убедиться, что сервер мониторинга узла-обработчика работает по HTTPS и требует клиентский сертификат,
+можно с помощью утилиты `curl`.
+
+Без клиентского сертификата запрос завершится ошибкой:
+
+```shell
+curl -k https://localhost:9080/info
+```
+
+Текст ошибки может выглядеть так:
+
+```text
+curl: (56) OpenSSL SSL_read: OpenSSL/3.0.13: error:0A00045C:SSL routines::tlsv13 alert certificate required, errno 0
+```
+
+С клиентским сертификатом запрос вернёт JSON с информацией об обработчике:
+
+```shell
+curl -k --cert certs/tarantool/client.pem --key certs/tarantool/client-key.pem https://localhost:9080/info
+```
+
+Ответ может выглядеть так:
+
+```json
+{"version":"0.0.1","uptime_seconds":42.591346153,"memory_usage_bytes":2851040,"extra_info":{"AppName":"traffic-encryption-worker"}}
+```
 
 ## Подключение через tt CLI
 

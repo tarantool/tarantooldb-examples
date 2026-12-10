@@ -38,6 +38,7 @@ initial-settings:
         provider: etcd
         etcd-connection:
           prefix: /tdb
+          workers-prefix: /tdb-workers/tdb
           endpoints:
             - https://etcd1:2379
             - https://etcd2:2379
@@ -55,5 +56,17 @@ initial-settings:
           ca-file: /certs/ca/root-ca.pem
           cert-file: /certs/tarantool/client.pem
           key-file: /certs/tarantool/client-key.pem
+      # SSL-подключение к узлам-обработчикам. Оно может быть задано здесь или
+      # через веб-интерфейс TCM (вкладка Clusters -> ... -> Edit). В этом
+      # примере настройка выполняется через веб-интерфейс, поэтому секция
+      # закомментирована.
+      # worker-connection:
+      #   ssl:
+      #     enabled: true
+      #     # Доверенный CA для проверки серверного сертификата обработчика.
+      #     ca-file: /certs/ca/root-ca.pem
+      #     # Собственный клиентский сертификат TCM для взаимной аутентификации (mTLS).
+      #     cert-file: /certs/tarantool/client.pem
+      #     key-file: /certs/tarantool/client-key.pem
 
 default-cluster: false
