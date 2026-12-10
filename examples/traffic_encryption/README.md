@@ -323,7 +323,7 @@ tarantool-connection:
 
 #### Настройка HTTPS-сервера мониторинга узла-обработчика
 
-HTTPS-сервер мониторинга настраивается в конфигурации узла-обработчика `workers/http-server-config.yml`
+HTTPS-сервер мониторинга настраивается в файле конфигурации узла-обработчика `workers/http-server-config.yml`
 (секция `config.roles.httpd.instrumentation`):
 
 ```yaml
