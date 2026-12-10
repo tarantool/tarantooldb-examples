@@ -3,7 +3,7 @@
 В этом руководстве показано, как записать в словарь данные, а затем получить запись из базы данных с обогащением из словаря.
 Для примера используется база данных с категориями денежных трат.
 
-> [!NOTE]
+>[!NOTE]
 > **Права доступа к кластеру и словарям**
 >
 > В этом примере для подключения к кластеру и выполнения операций со словарями используется пользователь `admin` с ролью `super`. _Роль_ здесь — это набор прав, которые могут быть предоставлены пользователю. Роль `super` дает полный набор административных прав.
@@ -28,11 +28,12 @@
 * утилита [tt CLI](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install_tt);
 * исходные файлы примера `dictionary`.
 
-> [!NOTE]
+>[!NOTE]
 >  Есть два способа получить исходные файлы примера:
->  * Репозиторий [github.com/tarantool/tarantooldb-examples](https://github.com/tarantool/tarantooldb-examples/tree/release-3x/master).
+>  * Репозиторий [github.com/tarantool/tarantooldb-examples](../../).
 >    Пример `dictionary` расположен в директории `examples/dictionary`.
->  * Отдельный архив [dictionary.zip](https://download-directory.github.io/?url=https%3A%2F%2Fgithub.com%2Ftarantool%2Ftarantooldb-examples%2Ftree%2Frelease-3x%2Fmaster%2Fexamples%2Fdictionary&filename=dictionary), скачанный из этого репозитория.
+>  * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>    В архиве пример `dictionary` расположен в директории `examples/dictionary`.
 
 ## Запуск стенда и подключение к узлу
 
@@ -121,7 +122,7 @@ box.space
 В примере ниже задается словарь с названием `categories`, который содержит категории денежных трат.
 Для записи элементов с соответствующими им ключами в словарь используется метод [dictionary_router_set()](https://www.tarantool.io/docs/tdb/ru/3_x/reference/api_reference/dictionary#reference_lua-dictionary-set).
 
-> [!NOTE]
+>[!NOTE]
 > Tarantool DB 3.x поддерживает как новый формат названий методов dictionary API (`dictionary_router_get()`), так и старый (`dictionary_router.get()`).
 > Методы, добавленные в версии Tarantool DB 2.x и выше, поддерживают оба формата названий.
 
@@ -148,7 +149,7 @@ box.schema.func.call('dictionary_router_set', 'categories', '4', 'Bills')
 box.schema.func.call('dictionary_router_set', 'categories', '5', 'Med')
 ```
 
-> [!NOTE]
+>[!NOTE]
 > Ключ элемента в словаре может быть только строкой.
 
 Чтобы проверить записанные в словарь данные, используйте метод [dictionary_router_get()](https://www.tarantool.io/docs/tdb/ru/3_x/reference/api_reference/dictionary#reference_lua-dictionary-get):

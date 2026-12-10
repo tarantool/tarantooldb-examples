@@ -27,6 +27,14 @@
 * утилита tt CLI версии 2.11.1 или выше;
 * OpenSSL для создания ключевой пары;
 * Docker и Docker Compose (для варианта с централизованным хранилищем конфигурации на основе Tarantool).
+* исходные файлы примера `integrity_check`.
+
+>[!NOTE]
+>  Есть два способа получить исходные файлы примера:
+>  * Репозиторий [github.com/tarantool/tarantooldb-examples](../../).
+>    Пример `integrity_check` расположен в директории `examples/integrity_check`.
+>  * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>    В архиве пример `integrity_check` расположен в директории `examples/integrity_check`.
 
 Для успешного запуска должны быть свободны следующие порты:
 * 3301–3305 – порты кластера Tarantool DB;
@@ -233,7 +241,7 @@ cd etcd
 docker compose up -d
 ```
 
-> [!NOTE]
+>[!NOTE]
 > В некоторых системах команда может выглядеть как `docker-compose up -d` (через дефис).
 
 Проверить состояние кластера etcd можно следующей командой:
@@ -356,5 +364,5 @@ docker compose down
 docker network rm tarantooldb_network
 ```
 
-> [!NOTE]
+>[!NOTE]
 > В некоторых системах команда может выглядеть как `docker-compose down` (через дефис).

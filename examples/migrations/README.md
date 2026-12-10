@@ -26,11 +26,12 @@
 * утилита [tt CLI](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install_tt);
 * исходные файлы примера `migrations`.
 
-> [!NOTE]
+>[!NOTE]
 >  Есть два способа получить исходные файлы примера:
->  * Репозиторий [github.com/tarantool/tarantooldb-examples](https://github.com/tarantool/tarantooldb-examples/tree/release-3x/master).
+>  * Репозиторий [github.com/tarantool/tarantooldb-examples](../../).
 >    Пример `migrations` расположен в директории `examples/migrations`.
->  * Отдельный архив [migrations.zip](https://download-directory.github.io/?url=https%3A%2F%2Fgithub.com%2Ftarantool%2Ftarantooldb-examples%2Ftree%2Frelease-3x%2Fmaster%2Fexamples%2Fmigrations&filename=migrations), скачанный из этого репозитория.
+>  * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>    В архиве пример `migrations` расположен в директории `examples/migrations`.
 
 ## Схема данных
 
@@ -50,7 +51,7 @@
 * При удалении проекта нужно удалить и связанные с ним задачи.
   Это удобно делать, если все записи находятся на одном экземпляре.
 
-> [!NOTE]
+>[!NOTE]
 > При выборе ключа шардирования учитывайте предметную область и предполагаемое API.
 
 Для работы с данными в примере используются методы модуля CRUD.

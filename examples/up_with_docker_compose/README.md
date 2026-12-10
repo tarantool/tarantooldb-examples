@@ -2,7 +2,7 @@
 
 В этом руководстве показано, как запустить кластер Tarantool DB с помощью Docker Compose.
 
-> [!NOTE]
+>[!NOTE]
 > Развертывание Tarantool DB через Docker-образ используется в ознакомительных целях и
 > рассчитано для использования в примерах документации и при тестировании.
 > Для целевого развертывания используйте [Ansible Tarantool Enterprise](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install/install_ate#install_guide-ate).
@@ -24,11 +24,12 @@
 * приложение Docker Compose;
 * исходные файлы примера `up_with_docker_compose`.
 
-> [!NOTE]
+>[!NOTE]
 >  Есть два способа получить исходные файлы примера:
->  * Репозиторий [github.com/tarantool/tarantooldb-examples](https://github.com/tarantool/tarantooldb-examples/tree/release-3x/master).
+>  * Репозиторий [github.com/tarantool/tarantooldb-examples](../../).
 >    Пример `up_with_docker_compose` расположен в директории `examples/up_with_docker_compose`.
->  * Отдельный архив [up_with_docker_compose.zip](https://download-directory.github.io/?url=https%3A%2F%2Fgithub.com%2Ftarantool%2Ftarantooldb-examples%2Ftree%2Frelease-3x%2Fmaster%2Fexamples%2Fup_with_docker_compose&filename=up_with_docker_compose), скачанный из этого репозитория.
+>  * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>    В архиве пример `up_with_docker_compose` расположен в директории `examples/up_with_docker_compose`.
 
 ## Запуск стенда
 

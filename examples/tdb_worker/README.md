@@ -16,7 +16,7 @@
 - предоставить удобные интерфейсы доступа к данным;
 - интегрировать экземпляры обработчика с кластером Tarantool DB — например при развертывании через ATE и взаимодействии через веб-интерфейс TCM.
 
-> [!NOTE]
+>[!NOTE]
 > Запуск с помощью Docker Compose является вспомогательным и используется для тестирования и демонстрации
 > в примерах документации. Для целевого развертывания используйте [инсталлятор Ansible Tarantool Enterprise](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install/install_ate#install_guide-ate).
 
@@ -40,11 +40,12 @@
 * компилятор Go;
 * исходные файлы примера `tdb_worker`.
 
-> [!NOTE]
+>[!NOTE]
 >  Есть два способа получить исходные файлы примера:
->  * Репозиторий [github.com/tarantool/tarantooldb-examples](https://github.com/tarantool/tarantooldb-examples/tree/release-3x/master).
+>  * Репозиторий [github.com/tarantool/tarantooldb-examples](../../).
 >    Пример `tdb_worker` расположен в директории `examples/tdb_worker`.
->  * Отдельный архив [tdb_worker.zip](https://download-directory.github.io/?url=https%3A%2F%2Fgithub.com%2Ftarantool%2Ftarantooldb-examples%2Ftree%2Frelease-3x%2Fmaster%2Fexamples%2Ftdb_worker&filename=tdb_worker), скачанный из этого репозитория.
+>  * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>    В архиве пример `tdb_worker` расположен в директории `examples/tdb_worker`.
 
 ## Запуск стенда
 
@@ -60,7 +61,7 @@ cd examples/tdb_worker
 make start
 ```
 
-> [!NOTE]
+>[!NOTE]
 > При запуске `make start` генерируются самоподписанные сертификаты (CA, серверный
 > и клиентский), а также ключи TCM (для подписи и шифрования конфигураций) в директорию
 > `certs/` с помощью скрипта `certs/gen.sh`.

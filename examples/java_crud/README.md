@@ -22,11 +22,12 @@
 * установленный Java-коннектор версии 1.1.3. Для установки используйте инструкцию [Установка клиента tarantool-java-ee](https://www.tarantool.io/docs/tdb/ru/3_x/user_guide/connectors/java/java_install);
 * исходные файлы примера `java_crud`.
 
-> [!NOTE]
+>[!NOTE]
 >  Есть два способа получить исходные файлы примера:
->  * Репозиторий [github.com/tarantool/tarantooldb-examples](https://github.com/tarantool/tarantooldb-examples/tree/release-3x/master).
+>  * Репозиторий [github.com/tarantool/tarantooldb-examples](../../).
 >    Пример `java_crud` расположен в директории `examples/java_crud`.
->  * Отдельный архив [java_crud.zip](https://download-directory.github.io/?url=https%3A%2F%2Fgithub.com%2Ftarantool%2Ftarantooldb-examples%2Ftree%2Frelease-3x%2Fmaster%2Fexamples%2Fjava_crud&filename=java_crud), скачанный из этого репозитория.
+>  * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>    В архиве пример `java_crud` расположен в директории `examples/java_crud`.
 
 ## Запуск стенда
 
