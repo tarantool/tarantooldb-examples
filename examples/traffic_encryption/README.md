@@ -419,7 +419,7 @@ initial-settings:
 
 > [!NOTE]
 > Те же настройки задаются и при создании кластера. Для этого во вкладке **Clusters**
-> нажмите кнопку **Add** и на шаге **Tarantool connection** установите флажок
+> нажмите кнопку **Add** и на шаге **Tarantool connection** включите опцию
 > **Enable SSL for TDB workers** и заполните раскрывшийся блок **TDB worker SSL**.
 
 #### Проверка подключения
