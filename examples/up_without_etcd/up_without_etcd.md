@@ -1,52 +1,44 @@
-(admin_guide-up_without_etcd)=
 # Запуск кластера без централизованной конфигурации
 
 В этом руководстве показано, как развернуть кластер Tarantool DB без централизованной конфигурации с помощью
-Docker Compose. Если использовать этот способ, веб-интерфейс [Tarantool Cluster Manager](getting_started-tcm) будет недоступен.
+Docker Compose. Если использовать этот способ, веб-интерфейс [Tarantool Cluster Manager](https://www.tarantool.io/docs/tdb/ru/3_x/getting_started#getting_started-tcm) будет недоступен.
 
-```{admonition} Примечание
-:class: note
-
-Запуск с помощью Docker Compose является вспомогательным и используется для тестирования и демонстрации
-в примерах документации. Для целевого развертывания используйте [инсталлятор Ansible Tarantool Enterprise](admin_guide-deploy_ate).
-```
+>[!NOTE]
+> Запуск с помощью Docker Compose является вспомогательным и используется для тестирования и демонстрации
+> в примерах документации. Для целевого развертывания используйте [инсталлятор Ansible Tarantool Enterprise](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install/install_ate#install_guide-ate).
 
 Содержание:
 
-* [](admin_guide-up_without_etcd-prereq)
-* [](admin_guide-up_without_etcd-start_example)
-* [](admin_guide-up_without_etcd-files)
-* [](admin_guide-up_without_etcd-migrations)
-* [](admin_guide-up_without_etcd-stop_example)
+* [Пререквизиты](#пререквизиты)
+* [Запуск стенда](#запуск-стенда)
+* [Используемые файлы](#используемые-файлы)
+* [Миграции](#миграции)
+* [Остановка стенда](#остановка-стенда)
 
-(admin_guide-up_without_etcd-prereq)=
 ## Пререквизиты
 
 Для выполнения примера требуются:
 
-* установленные [Docker-образы](install_docker-image) Tarantool DB, Prometheus и Grafana;
+* установленные [Docker-образы](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install/install_docker) Tarantool DB, Prometheus и Grafana;
 * приложение Docker Compose;
 * исходные файлы примера `up_without_etcd`.
 
-  ```{admonition} Примечание
-  :class: note
+>[!NOTE]
+> Есть два способа получить исходные файлы примера:
+>
+> * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
+>   Пример архива: `tarantooldb-documentation-3.0.0.tar.gz`.
+>   Пример `up_without_etcd` расположен в таком архиве в директории `./doc/examples/up_without_etcd/`.
+>
+> * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>   В архиве пример `up_without_etcd` расположен в директории `examples/up_without_etcd`.
 
-  Есть два способа получить исходные файлы примера:
-
-  * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
-    Пример архива: `tarantooldb-documentation-3.0.0.tar.gz`.
-    Пример `up_without_etcd` расположен в таком архиве в директории `./doc/examples/up_without_etcd/`.
-    
-  * Отдельный архив [up_without_etcd.tar.gz](https://tarantool.io/ru/tarantooldb/doc/latest/examples/up_without_etcd/up_without_etcd.tar.gz), скачанный c сайта Tarantool.
-  ```
-
-(admin_guide-up_without_etcd-start_example)=
 ## Запуск стенда
 
 Перейдите в директорию примера `up_without_etcd`:
 
 ```shell
-cd ./doc/examples/up_without_etcd/
+cd examples/up_without_etcd/
 ```
 
 Запустите стенд:
@@ -60,27 +52,25 @@ docker compose up -d
 - кластера Tarantool DB (2 роутера, 2 набора реплик по 3 хранилища);
 - средств мониторинга (Prometheus, Grafana).
 
-(admin_guide-up_without_etcd-files)=
 ## Используемые файлы
 
 В руководстве используются следующие файлы примера `up_without_etcd`:
 
-* `config.yml` -- конфигурация и топология кластера;
-* `docker-compose.yml` -- описание узлов стенда;
-* `grafana` -- директория, содержащая настройки для ведения мониторинга;
-* `prometheus` -- директория, содержащая настройки Prometheus для сбора и передачи метрик в Grafana.
+* `config.yml` — конфигурация и топология кластера;
+* `docker-compose.yml` — описание узлов стенда;
+* `grafana` — директория, содержащая настройки для ведения мониторинга;
+* `prometheus` — директория, содержащая настройки Prometheus для сбора и передачи метрик в Grafana.
 
-(admin_guide-up_without_etcd-migrations)=
 ## Миграции
 
 Создать необходимые объекты (спейсы и индексы) в этом примере можно двумя способами:
 
-- через [коннектор](user_guide-connectors);
-- с помощью утилиты [tt CLI](install-install_tt).
+- через [коннектор](https://www.tarantool.io/docs/tdb/ru/3_x/user_guide/connectors#user_guide-connectors);
+- с помощью утилиты [tt CLI](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install_tt).
 
 В этом примере для создания объектов используется tt CLI:
 
-1. Подключитесь к узлу `storage-1-msk` -- лидеру набора реплик `storage-1`:
+1. Подключитесь к узлу `storage-1-msk` — лидеру набора реплик `storage-1`:
 
    ```shell
    tt connect admin:secret-cluster-cookie@0.0.0.0:3303
@@ -97,14 +87,14 @@ docker compose up -d
             },
             if_not_exists = true,
         })
-    
+
         sharding_space:create_index('space_name', {
             type = 'TREE',
             unique = true,
             parts = {{'space_name', 'string', is_nullable = false}},
             if_not_exists = true,
         })
-    
+
         local s = box.schema.space.create('space_for_crud', {
             if_not_exists = true,
             format = {
@@ -113,17 +103,17 @@ docker compose up -d
                 { name = 'data', type = 'any' },
             },
         })
-    
+
         s:create_index('pk', { parts = {'id'}, if_not_exists = true})
         s:create_index('bucket_id', { parts = {'bucket_id'}, unique = false, if_not_exists = true})
-    
+
         box.space._ddl_sharding_key:replace{s.name, {'id'}}
     end
-    
+
     migrate()
     ```
 
-   Этот код создаст спейс `space_for_crud`, с которым можно взаимодействовать через модуль [crud](reference-roles-crud).
+   Этот код создаст спейс `space_for_crud`, с которым можно взаимодействовать через модуль [crud](https://www.tarantool.io/docs/tdb/ru/3_x/reference/roles#reference-roles-crud).
 
 3. Выйдите из консоли:
 
@@ -131,7 +121,7 @@ docker compose up -d
    \quit
    ```
 
-4. Теперь подключитесь к узлу `storage-2-msk` -- лидеру набора реплик `storage-2`:
+4. Теперь подключитесь к узлу `storage-2-msk` — лидеру набора реплик `storage-2`:
 
    ```shell
    tt connect admin:secret-cluster-cookie@0.0.0.0:3306
@@ -156,7 +146,6 @@ docker compose up -d
    crud.get('space_for_crud', {1})
    ```
 
-(admin_guide-up_without_etcd-stop_example)=
 ## Остановка стенда
 
 Остановить стенд можно так:

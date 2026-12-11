@@ -1,4 +1,3 @@
-(user_guide-read_view-example-crud)=
 # Фильтрация и итерация в read view с помощью CRUD
 
 В этом разделе приведены подробные примеры использования операций `select` и `pairs` для read view с помощью
@@ -6,63 +5,58 @@
 
 Содержание:
 
-* [](user_guide-readview_crud_filter-prereq)
-* [](user_guide-readview_crud_filter-files)
-* [](user_guide-readview_crud_filter-start_example)
-* [](user_guide-readview_crud_filter-migrations)
-* [](user_guide-readview_crud-filter-create)
-* [](user_guide-readview_crud-filter-select)
-* [](user_guide-readview_crud-filter-pairs)
-* [](user_guide-readview_crud-filter-stop_example)
+* [Пререквизиты](#пререквизиты)
+* [Используемые файлы](#используемые-файлы)
+* [Запуск стенда](#запуск-стенда)
+* [Создание спейса и подключение к узлу](#создание-спейса-и-подключение-к-узлу)
+* [Создание представления для чтения](#создание-представления-для-чтения)
+* [Фильтрация кортежей с помощью select](#фильтрация-кортежей-с-помощью-select)
+* [Итерация с помощью pairs](#итерация-с-помощью-pairs)
+* [Остановка стенда](#остановка-стенда)
 
-(user_guide-readview_crud_filter-prereq)=
 ## Пререквизиты
 
 Для выполнения примера требуются:
 
-* установленный [Docker-образ](install_docker-image) Tarantool DB;
+* установленный [Docker-образ](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install/install_docker) Tarantool DB;
 * приложение Docker Compose;
-* утилита [tt CLI](install-install_tt);
+* утилита [tt CLI](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install_tt);
 * исходные файлы примера `read_view`.
 
-  ```{admonition} Примечание
-  :class: note
+>[!NOTE]
+> Есть два способа получить исходные файлы примера:
+>
+> * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
+>   Пример архива: `tarantooldb-documentation-3.0.0.tar.gz`.
+>   Пример `read_view` расположен в таком архиве в директории `./doc/examples/read_view/`.
+>
+> * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>   В архиве пример `read_view` расположен в директории `examples/read_view`.
 
-  Есть два способа получить исходные файлы примера:
-
-  * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
-    Пример архива: `tarantooldb-documentation-3.0.0.tar.gz`.
-    Пример `read_view` расположен в таком архиве в директории `./doc/examples/read_view/`.
-    
-  * Отдельный архив [read_view.tar.gz](https://tarantool.io/ru/tarantooldb/doc/latest/examples/read_view/read_view.tar.gz), скачанный c сайта Tarantool.
-  ```
-  
-(user_guide-readview_crud_filter-files)=
 ## Используемые файлы
 
 В руководстве используются следующие файлы примера `read_view`:
 
-* `cluster/` -- директория c файлами для запуска кластера Tarantool DB:
-  * `config.yml` -- конфигурация и топология кластера;
-  * `docker-compose.yml` -- описание узлов кластера Tarantool DB;
-  * `migrations/scenario` -- директория, содержащая файлы с описанием миграций;
-* `tools/` -- директория с файлами для запуска кластера etcd и TCM:
-  * `docker-compose.yml` -- описание узлов кластера etcd;
-  * `tcm.yml` -- конфигурация для запуска [Tarantool Cluster Manager](https://www.tarantool.io/ru/doc/latest/reference/tooling/tcm/).
+* `cluster/` — директория c файлами для запуска кластера Tarantool DB:
+  * `config.yml` — конфигурация и топология кластера;
+  * `docker-compose.yml` — описание узлов кластера Tarantool DB;
+  * `migrations/scenario` — директория, содержащая файлы с описанием миграций;
+* `tools/` — директория с файлами для запуска кластера etcd и TCM:
+  * `docker-compose.yml` — описание узлов кластера etcd;
+  * `tcm.yml` — конфигурация для запуска [Tarantool Cluster Manager](https://www.tarantool.io/ru/doc/latest/reference/tooling/tcm/).
 
-(user_guide-readview_crud_filter-start_example)=
 ## Запуск стенда
 
 Для успешного запуска должны быть свободны следующие порты:
 
 * 2379
-* 3301--3305
+* 3301–3305
 * 8081
 
 Перейдите в директорию примера `read_view`:
 
 ```
-cd ./doc/examples/read_view/
+cd examples/read_view/
 ```
 
 Запустите стенд через Docker Compose:
@@ -76,10 +70,10 @@ make start
 - кластера Tarantool DB:
   - 1 роутер;
   - 2 набора реплик по 2 хранилища;
-  - 1 [Tarantool Cluster Manager](getting_started-tcm);
+  - 1 [Tarantool Cluster Manager](https://www.tarantool.io/docs/tdb/ru/3_x/getting_started#getting_started-tcm);
 - кластера etcd из 3 узлов.
 
-После запуска должны работать все контейнеры, кроме [init_host](admin_guide-deploy_docker_compose-init_host).
+После запуска должны работать все контейнеры, кроме [init_host](../up_with_docker_compose/deploy_docker_compose.md#контейнер-init_host).
 
 Также после запуска кластера становится доступен веб-интерфейс TCM.
 Для входа в TCM откройте в браузере адрес [http://localhost:8081](http://localhost:8081).
@@ -100,21 +94,29 @@ box.space
 Перейдите на вкладку `Tuples`.
 Проверьте, что во вкладке отображается спейс `customers`, и в этот спейс загружены данные.
 
-(user_guide-readview_crud_filter-migrations)=
 ## Создание спейса и подключение к узлу
 
 На завершающем этапе поднятия кластера выполняется публикация YAML-конфигурации кластера в [централизованное хранилище](https://www.tarantool.io/ru/doc/latest/tooling/tt_cli/cluster/#publish)
-и применяются [миграции](user_guide-migrations).
+и применяются [миграции](https://www.tarantool.io/docs/tdb/ru/3_x/user_guide/migrations).
 Миграции создают спейс `customers` (файл `./cluster/migrations/scenario/001_create_space.lua`) и
 загружают в него данные (файл `./cluster/migrations/scenario/002_data.lua`).
 
 Спейс имеет следующий формат:
 
-```{literalinclude} cluster/migrations/scenario/001_create_space.lua
-:start-after: -- Создание спейса customers
-:end-before: helpers.register_sharding_key
-:language: lua
-:dedent:
+```lua
+box.schema.space.create('customers', {if_not_exists = true})
+box.space.customers:format({
+    { name = 'id', type = 'integer' },
+    { name = 'bucket_id', type = 'unsigned' },
+    { name = 'name', type = 'string' },
+    { name = 'surname', type = 'string' },
+    { name = 'age', type = 'number' },
+})
+box.space.customers:create_index('pk', { parts = {'id'}, if_not_exists = true})
+box.space.customers:create_index('bucket_id', { parts = {'bucket_id'}, unique = false, if_not_exists = true})
+box.space.customers:create_index('age_index', { parts = {'age'}, unique = false, if_not_exists = true})
+box.space.customers:create_index('full_name', { parts = {'name', 'surname'}, unique = false, if_not_exists = true})
+
 ```
 
 Чтобы начать работу с базой данных через интерактивную консоль Tarantool, нужно подключиться к узлу кластера.
@@ -127,13 +129,12 @@ box.space
   tt connect admin:secret-cluster-cookie@localhost:3301
   ```
 
-Подключитесь к роутеру `router-1`, используя **первый способ** -- через TCM. Для этого:
-	
+Подключитесь к роутеру `router-1`, используя **первый способ** — через TCM. Для этого:
+
 1. Перейдите на вкладку **Stateboard**.
 2. Нажмите на набор реплик `router-1`.
 3. Выберите роутер `router-1` и в открывшемся окне перейдите на вкладку **Terminal**.
-  
-(user_guide-readview_crud-filter-create)=
+
 ## Создание представления для чтения
 
 Чтобы создать read view, во вкладке **Terminal** вызовите функцию `crud.readview()`:
@@ -142,7 +143,6 @@ box.space
 rv = crud.readview()
 ```
 
-(user_guide-readview_crud-filter-select)=
 ## Фильтрация кортежей с помощью select
 
 Метод `read_view_object:select()` позволяет фильтровать кортежи по условиям.
@@ -154,12 +154,9 @@ rv = crud.readview()
 полного сканирования.
 Чтобы избежать длинных выборок, можно ограничить количество результатов с помощью параметра `first`.
 
-```{admonition} Примечание
-:class: note
-
-Если вы укажете ключ шардирования (`bucket_id`), операция `select` будет выполнена на одном узле.
-В противном случае произойдет Map-Reduce по всем узлам.
-```
+>[!NOTE]
+> Если вы укажете ключ шардирования (`bucket_id`), операция `select` будет выполнена на одном узле.
+> В противном случае произойдет Map-Reduce по всем узлам.
 
 В примере ниже получены первые 6 кортежей из спейса `customers`:
 
@@ -188,7 +185,7 @@ rv:select('customers', nil, { first = 6 })
 ### Запрос по простому индексу
 
 В примере по индексу `age_index` выбраны первые 10 клиентов, возраст которых больше или равен 20.
-Так как первое условие -- индекс `age_index`, результат отсортирован по возрасту.
+Так как первое условие — индекс `age_index`, результат отсортирован по возрасту.
 
 ```shell
 rv:select('customers', { { '>=', 'age_index', 20 } }, { first = 10 })
@@ -253,12 +250,9 @@ rv:select('customers', { { '==', 'full_name', 'William' } }, { first = 10 })
 ...
 ```
 
-```{admonition} Примечание
-:class: note
-
-Если указать частичный ключ не для первого параметра, например ``{ '==', 'full_name', {nil, 'Griffin'}``, то будет
-выполнено полное сканирование (Map-Reduce).
-```
+>[!NOTE]
+> Если указать частичный ключ не для первого параметра, например ``{ '==', 'full_name', {nil, 'Griffin'}``, то будет
+> выполнено полное сканирование (Map-Reduce).
 
 ### Запрос по полю без индекса
 
@@ -278,7 +272,6 @@ rv:select('customers', { { '==', 'surname', 'Wilcox' } }, { first = 10 })
 ...
 ```
 
-(user_guide-readview_crud-filter-pairs)=
 ## Итерация с помощью pairs
 
 Метод `read_view_object:pairs()` позволяет итерироваться по распределенному спейсу.
@@ -463,7 +456,6 @@ tuples
 ```
 
 
-(user_guide-readview_crud-filter-stop_example)=
 ## Остановка стенда
 
 Чтобы остановить стенд, выполните в локальном терминале следующую команду:

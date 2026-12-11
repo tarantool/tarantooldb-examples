@@ -1,4 +1,3 @@
-(user_guide-sync_replication)=
 # Использование синхронной репликации
 
 В примере данные записываются в спейс с включенной синхронной репликацией, а после состояние репликации отслеживается
@@ -6,8 +5,8 @@
 
 Для мониторинга в примере используются:
 
-- [Prometheus](https://prometheus.io/) -- сбор и хранение метрик;
-- [Grafana](https://grafana.com/) -- визуализация метрик.
+- [Prometheus](https://prometheus.io/) — сбор и хранение метрик;
+- [Grafana](https://grafana.com/) — визуализация метрик.
 
 По умолчанию репликация в Tarantool асинхронная: локальный коммит транзакции на master-узле не означает,
 что эта транзакция будет сразу же выполнена на экземплярах хранилищ.
@@ -24,37 +23,45 @@
 
 Содержание:
 
-- [](user_guide-sync_replication-prereq)
-- [](user_guide-sync_replication-start_example)
-- [](user_guide-sync_replication-push_load)
-- [](user_guide-sync_replication-grafana)
-- [](user_guide-sync_replication-stop_example)
+- [Пререквизиты](#пререквизиты)
+- [Запуск стенда](#запуск-стенда)
+- [Подача нагрузки](#подача-нагрузки)
+- [Отслеживание состояния репликации в Grafana](#отслеживание-состояния-репликации-в-grafana)
+- [Остановка стенда](#остановка-стенда)
 
-(user_guide-sync_replication-prereq)=
 ## Пререквизиты
 
 Для выполнения примера требуются:
 
-* установленные [Docker-образы](install_docker-image) Tarantool DB, Prometheus и Grafana;
+* установленные [Docker-образы](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install/install_docker) Tarantool DB, Prometheus и Grafana;
 * приложение Docker Compose;
 * Go;
 * исходные файлы примера `sync_replication`.
- 
-(user_guide-sync_replication-start_example)=
+
+>[!NOTE]
+> Есть два способа получить исходные файлы примера:
+>
+> * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
+>   Пример архива: `tarantooldb-documentation-3.0.0.tar.gz`.
+>   Пример `sync_replication` расположен в таком архиве в директории `./doc/examples/sync_replication/`.
+>
+> * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>   В архиве пример `sync_replication` расположен в директории `examples/sync_replication`.
+
 ## Запуск стенда
 
 Для успешного запуска должны быть свободны следующие порты:
 
 * 2379
 * 3000
-* 3301--3308
+* 3301–3308
 * 8081
 * 9090
 
 Перейдите в директорию `sync_replication/tt`:
 
 ```shell
-cd ./doc/examples/sync_replication/tt
+cd examples/sync_replication/tt
 ```
 
 Стенд состоит из следующих компонентов:
@@ -62,7 +69,7 @@ cd ./doc/examples/sync_replication/tt
   - 2 роутера;
   - 2 набора реплик по 3 хранилища;
 - кластер etcd из 3 узлов;
-- 1 [Tarantool Cluster Manager](getting_started-tcm) (TCM);
+- 1 [Tarantool Cluster Manager](https://www.tarantool.io/docs/tdb/ru/3_x/getting_started#getting_started-tcm) (TCM);
 - клиентское приложение, подающее нагрузку;
 - средства мониторинга:
   - [Prometheus](https://prometheus.io/);
@@ -74,11 +81,11 @@ cd ./doc/examples/sync_replication/tt
 make start
 ```
 
-После запуска должны работать все контейнеры, кроме [init_host](admin_guide-deploy_docker_compose-init_host).
+После запуска должны работать все контейнеры, кроме [init_host](../up_with_docker_compose/deploy_docker_compose.md#контейнер-init_host).
 
 Также после запуска становятся доступны следующие пользовательские интерфейсы:
-* [http://localhost:8081](http://localhost:8081) -- веб-интерфейс TCM;
-* [http://localhost:3000](http://localhost:3000) -- веб-интерфейс Grafana.
+* [http://localhost:8081](http://localhost:8081) — веб-интерфейс TCM;
+* [http://localhost:3000](http://localhost:3000) — веб-интерфейс Grafana.
 
 Для входа в TCM откройте в браузере адрес [http://localhost:8081](http://localhost:8081).
 Логин и пароль для входа:
@@ -97,24 +104,26 @@ box.space
 
 Спейсы `sync_space` и `async_space` должны присутствовать в выводе, они создаются при запуске кластера.
 
-(user_guide-sync_replication-push_load)=
 ## Подача нагрузки
 
 Откройте вторую вкладку локального терминала.
 В этой вкладке перейдите в директорию `sync_replication/go`:
 
 ```shell
-cd ./doc/examples/sync_replication/go
+cd examples/sync_replication/go
 ```
 
 В примере при запуске кластера был создан спейс `sync_space`.
 Синхронная репликация для этого спейса включена с помощью опции `is_sync = true`:
 
-```{literalinclude} tt/cluster/migrations/scenario/001_test.lua
-:start-at: local users
-:end-before: users:create_index('pk'
-:language: lua
-:dedent:
+```lua
+local users = box.schema.space.create('sync_space', {if_not_exists = true, is_sync = true})
+users:format({
+    { name = 'uuid', type = 'string' },
+    { name = 'bucket_id', type = 'unsigned' },
+    { name = 'too', type = 'number' },
+    { name = 'foo', type = 'string' },
+})
 ```
 
 Запустите клиентское приложение, которое запишет данные в спейс `sync_space`:
@@ -125,11 +134,11 @@ go run -tags go_tarantool_ssl_disable main.go target=sync
 
 Здесь:
 
-- `go_tarantool_ssl_disable` -- опция, отключающая поддержку TLS.
+- `go_tarantool_ssl_disable` — опция, отключающая поддержку TLS.
   Так как для поддержки TLS требуется установленный OpenSSL 3.x, для простоты в примере поддержка TLS отключена.
-- `target` -- опция определяет, в какой спейс будут записаны данные. Возможные значения:
-  - `sync` -- запись в спейс с синхронной репликацией;
-  - `async` -- запись в спейс с асинхронной репликацией.
+- `target` — опция определяет, в какой спейс будут записаны данные. Возможные значения:
+  - `sync` — запись в спейс с синхронной репликацией;
+  - `async` — запись в спейс с асинхронной репликацией.
 
 Проверьте, что в спейсе `sync_space` появились данные.
 Для этого в веб-интерфейсе TCM перейдите на вкладку **Tuples** и выберите в списке спейс `sync_space`.
@@ -139,11 +148,14 @@ go run -tags go_tarantool_ssl_disable main.go target=sync
 
 Если в опции `target` задано значение `async`, данные будут записаны в спейс `async_space`:
 
-```{literalinclude} tt/cluster/migrations/scenario/001_test.lua
-:start-at: local profiles
-:end-before: profiles:create_index('pk'
-:language: lua
-:dedent:
+```lua
+local profiles = box.schema.space.create('async_space', { if_not_exists = true })
+profiles:format({
+    { name = 'uuid', type = 'string' },
+    { name = 'bucket_id', type = 'unsigned' },
+    { name = 'too', type = 'number' },
+    { name = 'foo', type = 'string' },
+})
 ```
 
 Синхронная репликация для этого спейса отключена.
@@ -158,7 +170,6 @@ go run -tags go_tarantool_ssl_disable main.go target=sync
 Если в наборе реплик меньше трех узлов, master-узел не переключится самостоятельно и будут возвращаться ошибки.
 Если экземпляров в наборе реплик мало, используйте режим отказоустойчивости `etcd`.
 
-(user_guide-sync_replication-grafana)=
 ## Отслеживание состояния репликации в Grafana
 
 Откройте в браузере веб-интерфейс Grafana по адресу [http://localhost:3000/dashboards](http://localhost:3000/dashboards).
@@ -167,18 +178,18 @@ go run -tags go_tarantool_ssl_disable main.go target=sync
 
 Чтобы отслеживать состояние репликации, разверните панель **Tarantool replication overview**.
 
-![](./images/replication_overview.png)
+![](images/replication_overview.png)
 
 Обратите внимание, как выглядят графики **Synchronous queue transactions** и **Tarantool replication lag**
 при включенной синхронной репликации.
 
 График **Synchronous queue transactions**:
 
-![](./images/synchro_queue_transactions.png)
+![](images/synchro_queue_transactions.png)
 
 График **Tarantool replication lag**:
 
-![](./images/replication_lag_sync.png)
+![](images/replication_lag_sync.png)
 
 На втором графике видно, что фоновое значение **Tarantool replication lag** колеблется в пределах 40 мс.
 Для наглядности размер оси Y выставлен до 40 мс.
@@ -187,14 +198,13 @@ go run -tags go_tarantool_ssl_disable main.go target=sync
 При переключении нагрузки на запись в асинхронный спейс графики изменятся.
 График **Synchronous queue transactions** теперь выглядит так:
 
-![](./images/asynchro_queue_transactions.png)
+![](images/asynchro_queue_transactions.png)
 
 Фоновое значение **Tarantool replication lag** теперь не превышает 10 мс.
 Это означает, что лаг при асинхронной репликации стал меньше:
 
-![](./images/replication_lag_async.png)
+![](images/replication_lag_async.png)
 
-(user_guide-sync_replication-stop_example)=
 ## Остановка стенда
 
 Для остановки стенда:
@@ -202,7 +212,7 @@ go run -tags go_tarantool_ssl_disable main.go target=sync
 * В первом локальном терминале вернитесь в директорию `sync_replication/tt`:
 
   ```shell
-  cd ./doc/examples/sync_replication/tt
+  cd examples/sync_replication/tt
   ```
 
   Выполните следующую команду:

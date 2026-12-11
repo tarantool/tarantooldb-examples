@@ -1,67 +1,61 @@
-(admin_guide-slow_log-example)=
 # Логирование медленных запросов для функций и CRUD-запросов
 
 В этом руководстве описано, как настроить запись медленных запросов в журнал для функций и CRUD-запросов.
-Подробнее о модуле `slow_log` можно узнать в разделе [Логирование медленных запросов](admin_guide-slow_log).
+Подробнее о модуле `slow_log` можно узнать в разделе [Логирование медленных запросов](https://www.tarantool.io/docs/tdb/ru/3_x/admin_guide/troubleshooting/slow_log).
 
 Руководство включает следующие шаги:
 
-* [](admin_guide-slow_log-prereq)
-* [](admin_guide-slow_log-files)
-* [](admin_guide-slow_log-start_example)
-* [](admin_guide-slow_log-enable)
-* [](admin_guide-slow_log-crud)
-* [](admin_guide-slow_log-function)
-* [](admin_guide-slow_log-stop_example)
+* [Пререквизиты](#пререквизиты)
+* [Используемые файлы](#используемые-файлы)
+* [Запуск стенда](#запуск-стенда)
+* [Включение журнала медленных запросов](#включение-журнала-медленных-запросов)
+* [Запись CRUD-запросов в журнал](#запись-crud-запросов-в-журнал)
+* [Логирование пользовательской функции](#логирование-пользовательской-функции)
+* [Остановка стенда](#остановка-стенда)
 
-(admin_guide-slow_log-prereq)=
 ## Пререквизиты
 
 Для выполнения примера требуются:
 
-* установленный [Docker-образ](install_docker-image) Tarantool DB;
+* установленный [Docker-образ](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install/install_docker) Tarantool DB;
 * приложение Docker Compose;
-* утилита [tt CLI](install-install_tt);
+* утилита [tt CLI](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install_tt);
 * исходные файлы примера `slow_log`.
 
-  ```{admonition} Примечание
-  :class: note
+>[!NOTE]
+> Есть два способа получить исходные файлы примера:
+>
+> * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
+>   Пример архива: `tarantooldb-documentation-3.0.0.tar.gz`.
+>   Пример `slow_log` расположен в таком архиве в директории `./doc/examples/slow_log/`.
+>
+> * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>   В архиве пример `slow_log` расположен в директории `examples/slow_log`.
 
-  Есть два способа получить исходные файлы примера:
-
-  * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
-    Пример архива: `tarantooldb-documentation-3.0.0.tar.gz`.
-    Пример `slow_log` расположен в таком архиве в директории `./doc/examples/slow_log/`.
-    
-  * Отдельный архив [slow_log.tar.gz](https://tarantool.io/ru/tarantooldb/doc/latest/examples/slow_log/slow_log.tar.gz), скачанный c сайта Tarantool.
-  ```
-
-(admin_guide-slow_log-files)=
 ## Используемые файлы
 
 Для запуска и настройки кластера используются файлы из папки `slow_log`:
 
-* `cluster/` -- директория c файлами для запуска кластера Tarantool DB:
-  * `config.yml` -- конфигурация и топология кластера;
-  * `docker-compose.yml` -- описание узлов кластера Tarantool DB;
-  * `migrations/scenario` -- директория, содержащая файлы с описанием [миграций](user_guide-migrations);
-* `tools/` -- директория с файлами для запуска кластера etcd и TCM:
-  * `docker-compose.yml` -- описание узлов кластера etcd;
-  * `tcm.yml` -- конфигурация для запуска [Tarantool Cluster Manager](https://www.tarantool.io/ru/doc/latest/tooling/tcm/).
+* `cluster/` — директория c файлами для запуска кластера Tarantool DB:
+  * `config.yml` — конфигурация и топология кластера;
+  * `docker-compose.yml` — описание узлов кластера Tarantool DB;
+  * `migrations/scenario` — директория, содержащая файлы с описанием [миграций](https://www.tarantool.io/docs/tdb/ru/3_x/user_guide/migrations);
+* `tools/` — директория с файлами для запуска кластера etcd и TCM:
+  * `docker-compose.yml` — описание узлов кластера etcd;
+  * `tcm.yml` — конфигурация для запуска [Tarantool Cluster Manager](https://www.tarantool.io/ru/doc/latest/tooling/tcm/).
 
-(admin_guide-slow_log-start_example)=
 ## Запуск стенда
 
 Для успешного запуска должны быть свободны следующие порты:
 
 * 2379
-* 3301--3308
+* 3301–3308
 * 8081
 
 Перейдите в директорию примера `slow_log`:
 
 ```shell
-cd ./doc/examples/slow_log/
+cd examples/slow_log/
 ```
 
 Запустите стенд Tarantool DB:
@@ -76,9 +70,9 @@ make start
   - 2 роутера;
   - 2 набора реплик по 3 хранилища;
 - кластера etcd из 3 узлов;
-- 1 [Tarantool Cluster Manager](getting_started-tcm) (TCM).
+- 1 [Tarantool Cluster Manager](https://www.tarantool.io/docs/tdb/ru/3_x/getting_started#getting_started-tcm) (TCM).
 
-После запуска должны работать все контейнеры, кроме [init_host](admin_guide-deploy_docker_compose-init_host).
+После запуска должны работать все контейнеры, кроме [init_host](../up_with_docker_compose/deploy_docker_compose.md#контейнер-init_host).
 
 Также после запуска кластера становится доступен веб-интерфейс TCM.
 Для входа в TCM откройте в браузере адрес [http://localhost:8081](http://localhost:8081).
@@ -101,7 +95,6 @@ box.space
 Чтобы проверить это, перейдите в выбранном роутере на вкладку **Details**.
 Видно, что в поле `roles` заданы роли `roles.crud-router` и `app.roles.slow_log`.
 
-(admin_guide-slow_log-enable)=
 ## Включение журнала медленных запросов
 
 Чтобы включить логирование медленных запросов:
@@ -114,16 +107,20 @@ box.space
    ```
 3. Нажмите кнопку **Apply**.
 
-(admin_guide-slow_log-crud)=
 ## Запись CRUD-запросов в журнал
 
 В примере данные хранятся в спейсе `data`, который имеет следующий формат:
 
-```{literalinclude} cluster/migrations/scenario/001_test.lua
-:start-at: box.schema.space.create
-:end-before: helpers.register_sharding_key
-:language: lua
-:dedent:
+```lua
+box.schema.space.create('data', {if_not_exists = true})
+box.space.data:format({
+    { name = 'id', type = 'number' },
+    { name = 'bucket_id', type = 'unsigned' },
+    { name = 'data', type = 'any' },
+})
+box.space.data:create_index('pk', { parts = {'id'}, if_not_exists = true})
+box.space.data:create_index('bucket_id', { parts = {'bucket_id'}, unique = false, if_not_exists = true})
+
 ```
 
 Чтобы начать работу с базой данных через интерактивную консоль Tarantool, нужно подключиться к узлу кластера.
@@ -136,12 +133,12 @@ box.space
   tt connect admin:secret-cluster-cookie@localhost:3301
   ```
 
-Подключитесь к роутеру, используя **первый способ** -- через TCM. Для этого:
+Подключитесь к роутеру, используя **первый способ** — через TCM. Для этого:
 
 1. Перейдите на вкладку **Stateboard**.
 2. Нажмите на набор реплик `router-msk`.
 2. Выберите узел `router-msk` и в открывшемся окне перейдите на вкладку **Terminal**.
-  
+
 На вкладке **Terminal** добавьте кортеж в спейс `data`, используя функцию из модуля CRUD:
 
 ```lua
@@ -163,23 +160,37 @@ tarantool-router-msk-1  | 2025-02-05 11:17:23.203 [1] main/231/main/app.roles.sl
 I> Function call crud.replace(["data",[1,null,[]]]) was too long: 0.000s
 ```
 
-(admin_guide-slow_log-function)=
 ## Логирование пользовательской функции
 
 В примере создана персистентная функция `app.wait_for`, которая ждет заданное количество секунд:
 
-```{literalinclude} cluster/migrations/scenario/001_test.lua
-:start-at: box.schema.func.create
-:end-before: return true
-:language: lua
-:dedent:
+```lua
+box.schema.func.create('app.wait_for',  {
+    language = 'LUA',
+    if_not_exists = true,
+    body = [[
+        function(sleep_time)
+            local log = require('log')
+            local fiber = require('fiber')
+            log.info("start wait_for " .. sleep_time)
+            fiber.sleep(sleep_time)
+            log.info("stop wait_for " .. sleep_time)
+        end
+    ]],
+})
+
 ```
 
 Чтобы включить запись в журнал для функции `app.wait_for`, обновите секцию `app.roles.slow_log` в файле конфигурации:
 
-```{include}  /reference/configuration_reference.md
-:start-after: (configuration_reference-slow_log-example_start)=
-:end-before: (configuration_reference-slow_log-example_end)
+```yaml
+roles_cfg:
+  app.roles.slow_log:
+    enable: true
+    threshold: 0.0
+    namespaces:
+      - app
+      - crud
 ```
 
 В TCM на вкладке **Stateboard** выберите роутер `router-msk` и подключитесь к нему, открыв вкладку **Terminal**.
@@ -211,7 +222,6 @@ tarantool-router-msk-1  | 2025-02-05 11:55:19.351 [1] main/792/main/app.roles.sl
 Для функции `app.wait_for` будет создана функция `__slow_log_orig_app.wait_for`.
 После отключения модуля функция `__slow_log_orig_app.wait_for` будет удалена.
 
-(admin_guide-slow_log-stop_example)=
 ## Остановка стенда
 
 Чтобы остановить стенд, выполните в локальном терминале следующую команду:

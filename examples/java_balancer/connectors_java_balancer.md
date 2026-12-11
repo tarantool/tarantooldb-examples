@@ -1,4 +1,3 @@
-(connectors-java_balancer)=
 # Балансировка запросов к роутерам через Java-коннектор
 
 В примере демонстрируется работа с повреждённым кластером под нагрузкой.
@@ -9,66 +8,59 @@
 
 Для мониторинга используются:
 
-* [Telegraf](https://www.influxdata.com/time-series-platform/telegraf/) -- сбор метрик;
-* [InfluxDB](https://www.influxdata.com/) -- хранение метрик;
-* [Grafana](https://grafana.com/) -- визуализация метрик.
+* [Telegraf](https://www.influxdata.com/time-series-platform/telegraf/) — сбор метрик;
+* [InfluxDB](https://www.influxdata.com/) — хранение метрик;
+* [Grafana](https://grafana.com/) — визуализация метрик.
 
-```{admonition} Примечание
-:class: note
-
-Пример стенда с [Prometheus](https://prometheus.io/) приведен в разделе [Балансировщик запросов к роутерам через Go-коннектор](connectors-go_balancer).
-```
+>[!NOTE]
+> Пример стенда с [Prometheus](https://prometheus.io/) приведен в разделе [Балансировщик запросов к роутерам через Go-коннектор](https://www.tarantool.io/docs/tdb/ru/3_x/user_guide/connectors/go/connectors_go_balancer).
 
 Содержание:
 
-* [](user_guide-java_balancer-prereq)
-* [](user_guide-java_balancer-start_example)
-* [](user_guide-java_balancer-grafana)
-* [](user_guide-java_balancer-increase_load)
-* [](user_guide-java_balancer-stop_router)
-* [](user_guide-java_balancer-start_router)
-* [](user_guide-java_balancer-stop_example)
+* [Пререквизиты](#пререквизиты)
+* [Запуск стенда](#запуск-стенда)
+* [Панель Grafana](#панель-grafana)
+* [Увеличение нагрузки](#увеличение-нагрузки)
+* [Имитация отказа роутера](#имитация-отказа-роутера)
+* [Восстановление роутера](#восстановление-роутера)
+* [Остановка стенда](#остановка-стенда)
 
-(user_guide-java_balancer-prereq)=
 ## Пререквизиты
 
 Для выполнения примера требуются:
 
-* установленные [Docker-образы](install_docker-image) Tarantool DB, Telegraf, InfluxDB и Grafana;
+* установленные [Docker-образы](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install/install_docker) Tarantool DB, Telegraf, InfluxDB и Grafana;
 * приложение Docker Compose;
 * Maven;
 * Java версии 8+;
-* конфигурация Maven -- для загрузки Java-коннектора.
-  Чтобы задать эту конфигурацию, используйте инструкцию [Установка клиента tarantool-java-ee](user_guide-connectors-install_java);
+* конфигурация Maven — для загрузки Java-коннектора.
+  Чтобы задать эту конфигурацию, используйте инструкцию [Установка клиента tarantool-java-ee](https://www.tarantool.io/docs/tdb/ru/3_x/user_guide/connectors/java/java_install);
 * исходные файлы примера `java_balancer`.
 
-  ```{admonition} Примечание
-  :class: note
+>[!NOTE]
+> Есть два способа получить исходные файлы примера:
+>
+> * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
+>   Пример архива: `tarantooldb-documentation-3.0.0.tar.gz`.
+>   Пример `java_balancer` расположен в таком архиве в директории `./doc/examples/java_balancer/`.
+>
+> * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>   В архиве пример `java_balancer` расположен в директории `examples/java_balancer`.
 
-  Есть два способа получить исходные файлы примера:
-
-  * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
-    Пример архива: `tarantooldb-documentation-3.0.0.tar.gz`.
-    Пример `java_balancer` расположен в таком архиве в директории `./doc/examples/java_balancer/`.
-    
-  * Отдельный архив [java_balancer.tar.gz](https://tarantool.io/ru/tarantooldb/doc/latest/examples/java_balancer/java_balancer.tar.gz), скачанный c сайта Tarantool.
-  ```
-
-(user_guide-java_balancer-start_example)=
 ## Запуск стенда
 
 Для успешного запуска должны быть свободны следующие порты:
 
 * 2379
 * 3000
-* 3301--3306
+* 3301–3306
 * 8081
 * 8086
 
 Перейдите в директорию `java_balancer`:
 
 ```shell
-cd ./doc/examples/java_balancer
+cd examples/java_balancer
 ```
 
 Стенд состоит из:
@@ -76,11 +68,11 @@ cd ./doc/examples/java_balancer
 - кластера Tarantool DB:
   - 2 роутера;
   - 2 набора реплик по 2 хранилища;
-  - 1 [Tarantool Cluster Manager](getting_started-tcm) (TCM);
+  - 1 [Tarantool Cluster Manager](https://www.tarantool.io/docs/tdb/ru/3_x/getting_started#getting_started-tcm) (TCM);
 
 - кластера etcd из 3 узлов;
 - клиентского приложения, подающего нагрузку;
-- средств мониторинга -- Telegraf, InfluxDB, Grafana.
+- средств мониторинга — Telegraf, InfluxDB, Grafana.
 
 Запустите всё, кроме клиентского приложения, командой:
 
@@ -88,10 +80,10 @@ cd ./doc/examples/java_balancer
 make start
 ```
 
-После запуска должны работать все контейнеры, кроме [init_host](admin_guide-deploy_docker_compose-init_host). Также
+После запуска должны работать все контейнеры, кроме [init_host](../up_with_docker_compose/deploy_docker_compose.md#контейнер-init_host). Также
 после запуска доступны следующие пользовательские интерфейсы:
-* http://localhost:8081 -- веб-интерфейс TCM;
-* http://localhost:3000 -- веб-интерфейс Grafana.
+* http://localhost:8081 — веб-интерфейс TCM;
+* http://localhost:3000 — веб-интерфейс Grafana.
 
 Для входа в веб-интерфейс TCM откройте в браузере адрес [http://localhost:8081](http://localhost:8081).
 Логин и пароль для входа:
@@ -109,7 +101,6 @@ box.space
 
 Спейс `test` должен присутствовать в выводе, он создается при запуске кластера.
 
-(user_guide-java_balancer-grafana)=
 ## Панель Grafana
 
 Откройте в браузере веб-интерфейс Grafana по адресу [http://localhost:3000/dashboards](http://localhost:3000/dashboards).
@@ -133,14 +124,13 @@ box.space
 
 ![](images/replace-1.png)
 
-(user_guide-java_balancer-increase_load)=
 ## Увеличение нагрузки
 
 Откройте вторую вкладку локального терминала.
 В этой вкладке перейдите в директорию `java_balancer`:
 
 ```shell
-cd ./doc/examples/java_balancer
+cd examples/java_balancer
 ```
 
 Запустите клиентское приложение:
@@ -152,7 +142,7 @@ mvn exec:java -Dexec.mainClass="org.example.App"
 
 На графиках теперь заметна растущая нагрузка:
 * растет число обработанных запросов на роутерах:
-  
+
   ![](images/pr-2.png)
 
 * растет число операций `replace` в единицу времени:
@@ -163,7 +153,6 @@ mvn exec:java -Dexec.mainClass="org.example.App"
 Для этого в веб-интерфейсе TCM перейдите на вкладку **Tuples** и выберите в списке спейс `test`.
 Откроется новая вкладка с содержимым кортежей спейса `test`.
 
-(user_guide-java_balancer-stop_router)=
 ## Имитация отказа роутера
 
 В первом терминале перейдите в директорию `cluster`:
@@ -177,7 +166,7 @@ cd cluster
 docker compose stop tarantool-router-msk
 ```
 
-Теперь в TCM во вкладке **Stateboard** узел `router-msk` отмечен серым -- это значит, что он отключен.
+Теперь в TCM во вкладке **Stateboard** узел `router-msk` отмечен серым — это значит, что он отключен.
 График запросов изменится так:
 
 ![](images/pr-3.png)
@@ -193,7 +182,6 @@ docker compose stop tarantool-router-msk
 
 ![](images/replace-3.png)
 
-(user_guide-java_balancer-start_router)=
 ## Восстановление роутера
 
 Для запуска первого роутера выполните следующую команду в директории `cluster`:
@@ -211,7 +199,6 @@ docker compose start tarantool-router-msk
 
 ![](images/replace-4.png)
 
-(user_guide-java_balancer-stop_example)=
 ## Остановка стенда
 
 Для остановки стенда:
@@ -219,7 +206,7 @@ docker compose start tarantool-router-msk
 * В первом локальном терминале вернитесь в директорию `java_balancer`:
 
   ```shell
-  cd ./doc/examples/java_balancer
+  cd examples/java_balancer
   ```
 
   Выполните следующую команду:
@@ -227,5 +214,5 @@ docker compose start tarantool-router-msk
   ```shell
   make stop
   ```
-  
+
 * Во втором локальном терминале выполните команду `Ctrl + Z`.

@@ -7,39 +7,35 @@
 
 Руководство включает следующие шаги:
 
-* [](user_guide-space_format-prereq)
-* [](user_guide-space_format-schema)
-* [](user_guide-space_format-files)
-* [](user_guide-space_format-start_example)
-* [](user_guide-space_format-load_data)
-* [](user_guide-space_format-check_data)
-* [](user_guide-space_format-check_functions)
-* [](user_guide-space_format-change_schema)
-* [](user_guide-space_format-stop_example)
+* [Пререквизиты](#пререквизиты)
+* [Схема данных](#схема-данных)
+* [Используемые файлы](#используемые-файлы)
+* [Запуск стенда](#запуск-стенда)
+* [Загрузка данных](#загрузка-данных)
+* [Проверка загруженных данных](#проверка-загруженных-данных)
+* [Проверка пользовательских функций базы данных](#проверка-пользовательских-функций-базы-данных)
+* [Изменение схемы данных](#изменение-схемы-данных)
+* [Остановка стенда](#остановка-стенда)
 
-(user_guide-space_format-prereq)=
 ## Пререквизиты
 
 Для выполнения примера требуются:
 
-* установленный [Docker-образ](install_docker-image) Tarantool DB;
+* установленный [Docker-образ](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install/install_docker) Tarantool DB;
 * приложение Docker Compose;
-* утилита [tt CLI](install-install_tt);
+* утилита [tt CLI](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install_tt);
 * исходные файлы примера `migrations`.
 
-  ```{admonition} Примечание
-  :class: note
+>[!NOTE]
+> Есть два способа получить исходные файлы примера:
+>
+> * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
+>   Пример архива: `tarantooldb-documentation-3.0.0.tar.gz`.
+>   Пример `migrations` расположен в таком архиве в директории `./doc/examples/migrations/`.
+>
+> * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>   В архиве пример `migrations` расположен в директории `examples/migrations`.
 
-  Есть два способа получить исходные файлы примера:
-
-  * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
-    Пример архива: `tarantooldb-documentation-3.0.0.tar.gz`.
-    Пример `migrations` расположен в таком архиве в директории `./doc/examples/migrations/`.
-    
-  * Отдельный архив [migrations.tar.gz](https://tarantool.io/ru/tarantooldb/doc/latest/examples/migrations/migrations.tar.gz), скачанный c сайта Tarantool.
-  ```
- 
-(user_guide-space_format-schema)=
 ## Схема данных
 
 В качестве примера приведена база данных для системы управления проектами, которая состоит из трех спейсов: `projects` (проекты), `tasks` (задачи),
@@ -58,44 +54,40 @@
 * При удалении проекта нужно удалить и связанные с ним задачи.
   Это удобно делать, если все записи находятся на одном экземпляре.
 
-```{admonition} Примечание
-:class: note
-При выборе ключа шардирования учитывайте предметную область и предполагаемое API.
-```
+>[!NOTE]
+> При выборе ключа шардирования учитывайте предметную область и предполагаемое API.
 
 Для работы с данными в примере используются методы модуля CRUD.
 Дополнительно будет реализовано следующее API:
 
-- `app.delete_user(user_id)` -- удаление пользователя. У всех задач, связанных с этим пользователем, в поле `assigned_user_id` должен быть выставлен `box.NULL`;
-- `app.delete_project(project_id)` -- удаление проекта и все связанных с ним задач;
-- `app.get_project_data(project_id)` -- получение проекта и всех связанных с ним задач и пользователей.
+- `app.delete_user(user_id)` — удаление пользователя. У всех задач, связанных с этим пользователем, в поле `assigned_user_id` должен быть выставлен `box.NULL`;
+- `app.delete_project(project_id)` — удаление проекта и все связанных с ним задач;
+- `app.get_project_data(project_id)` — получение проекта и всех связанных с ним задач и пользователей.
 
-(user_guide-space_format-files)=
 ## Используемые файлы
 
 В руководстве используются следующие файлы примера `migrations`:
 
-- `cluster/` -- директория c файлами для запуска кластера Tarantool DB:
-  - `config.yml` -- конфигурация и топология кластера;
-  - `docker-compose.yml` -- описание узлов кластера Tarantool DB;
-  - `migrations/scenario/` и `migration_next/` -- директории, содержащие файлы с описанием миграций;
-- `tools/` -- директория с файлами для запуска кластера etcd и TCM:
-  - `docker-compose.yml` -- описание узлов кластера etcd;
-  - `tcm.yml` -- конфигурация для запуска [Tarantool Cluster Manager](https://www.tarantool.io/ru/doc/latest/reference/tooling/tcm/).
+- `cluster/` — директория c файлами для запуска кластера Tarantool DB:
+  - `config.yml` — конфигурация и топология кластера;
+  - `docker-compose.yml` — описание узлов кластера Tarantool DB;
+  - `migrations/scenario/` и `migration_next/` — директории, содержащие файлы с описанием миграций;
+- `tools/` — директория с файлами для запуска кластера etcd и TCM:
+  - `docker-compose.yml` — описание узлов кластера etcd;
+  - `tcm.yml` — конфигурация для запуска [Tarantool Cluster Manager](https://www.tarantool.io/ru/doc/latest/reference/tooling/tcm/).
 
-(user_guide-space_format-start_example)=
 ## Запуск стенда
 
 Для успешного запуска должны быть свободны следующие порты:
 
 * 2379
-* 3301--3308
+* 3301–3308
 * 8081
 
 Перейдите в директорию примера `migrations`:
 
 ```
-cd ./doc/examples/migrations/
+cd examples/migrations/
 ```
 
 Запустите стенд:
@@ -108,10 +100,10 @@ make start
 - кластера Tarantool DB:
   - 2 роутера;
   - 2 набора реплик по 3 хранилища;
-  - 1 [Tarantool Cluster Manager](getting_started-tcm) (TCM);
+  - 1 [Tarantool Cluster Manager](https://www.tarantool.io/docs/tdb/ru/3_x/getting_started#getting_started-tcm) (TCM);
 - кластера etcd из 3 узлов.
 
-После запуска должны работать все контейнеры, кроме [init_host](admin_guide-deploy_docker_compose-init_host).
+После запуска должны работать все контейнеры, кроме [init_host](../up_with_docker_compose/deploy_docker_compose.md#контейнер-init_host).
 
 Также после запуска кластера становится доступен веб-интерфейс TCM.
 Для входа в TCM откройте в браузере адрес [http://localhost:8081](http://localhost:8081).
@@ -127,10 +119,9 @@ make start
 box.space
 ```
 
-Проверьте, что в выводе есть спейсы `projects`, `tasks` и `users` -- эти спейсы создаются при запуске кластера.
+Проверьте, что в выводе есть спейсы `projects`, `tasks` и `users` — эти спейсы создаются при запуске кластера.
 Кроме того, проверьте, что в запущенном кластере созданы функции `app.delete_user(user_id)` и `app.get_project_data(project_id)`.
 
-(user_guide-space_format-load_data)=
 ## Загрузка данных
 
 Исходный код миграции приведен в файле `001_test.lua` в директории `./cluster/migrations/scenario/` примера `migrations`.
@@ -152,7 +143,6 @@ tt crud import \
 	--header
 ```
 
-(user_guide-space_format-check_data)=
 ## Проверка загруженных данных
 
 Чтобы начать работу с базой данных через интерактивную консоль Tarantool, нужно подключиться к узлу кластера. Сделать это можно двумя способами:
@@ -164,8 +154,8 @@ tt crud import \
   tt connect admin:secret-cluster-cookie@localhost:3301
   ```
 
-Подключитесь к роутеру `router-msk`, используя **первый способ** -- через TCM. Для этого:
-	
+Подключитесь к роутеру `router-msk`, используя **первый способ** — через TCM. Для этого:
+
 1. Перейдите на вкладку **Stateboard**.
 2. Нажмите на набор реплик `router-msk`.
 3. Выберите узел `router-msk` и в открывшемся окне перейдите на вкладку **Terminal**.
@@ -238,16 +228,14 @@ tarantool-router-msk:3301> crud.delete('users', require('uuid').fromstr('ccccccc
 ...
 ```
 
-(user_guide-space_format-check_functions)=
 ## Проверка пользовательских функций базы данных
 
-Модуль [CRUD](https://github.com/tarantool/crud) упрощает работу с шардированными данными -- выполнение простых операций
+Модуль [CRUD](https://github.com/tarantool/crud) упрощает работу с шардированными данными — выполнение простых операций
 чтения и записи таких данных прозрачно для пользователя.
 Тем не менее, для задач, реализующих функции базы данных (`app.get_project_data(id)`, `app.delete_user(id)` и `app.delete_project(id)`),
 модуля CRUD недостаточно.
 Это связано с тем, что эти функции работают с несколькими спейсами и нестандартными операциями чтения и записи.
 
-(user_guide-space_format-check_functions-get)=
 ### Получение данных проекта
 
 В TCM во вкладке **Terminal** вызовите функцию и оцените результат:
@@ -277,14 +265,13 @@ localhost:3301> box.schema.func.call('app.get_project_data', require('uuid').fro
 В выводе видны данные проекта `Task Management` и двух задач из этого проекта.
 Функция `app.get_project_data(project_id)` выполняет `join` из всех спейсов, используются `crud.get`, `crud.pairs`.
 
-(user_guide-space_format-check_functions-replace)=
 ### Замена пользователя
 
-Предположим, что во всех задачах, связанных с некоторым пользователем, нужно присвоить полю `assigned_user_id` 
+Предположим, что во всех задачах, связанных с некоторым пользователем, нужно присвоить полю `assigned_user_id`
 другого пользователя.
 Для этой цели на всех хранилищах объявлена функция `tasks.replace_user`.
 Функция задает новое значение в поле `assigned_user_id` для всех задач, у которых `assigned_user_id == user_id`, где
-`user_id` -- аргумент функции.
+`user_id` — аргумент функции.
 
 Код функции:
 
@@ -294,7 +281,7 @@ function(current_user_id, new_user_id)
     local every_100 = 0
     for _, t in box.space.tasks.index.assigned_user_id:pairs({current_user_id}, 'EQ') do
         box.space.tasks:update(t.task_id, {{'=', 'assigned_user_id', new_user_id}})
-        
+
         every_100 = every_100 + 1
         if every_100 == 100 then
             every_100 = 0
@@ -348,7 +335,6 @@ localhost:3301> box.schema.func.call('app.get_project_data', require('uuid').fro
 
 Полный исходный код функции `tasks.replace_user` приведен в файле миграции `./cluster/migrations/scenario/001_test.lua` примера `migrations`.
 
-(user_guide-space_format-check_functions-delete)=
 ### Удаление проекта
 
 Удалите проект `Task Management`:
@@ -412,7 +398,6 @@ local _, err = vshard_router.callrw(bucket_id, 'projects.delete_project', {proje
 
 Полный исходный код функции `projects.delete_project` приведен в файле миграции `./cluster/migrations/scenario/001_test.lua` примера `migrations`.
 
-(user_guide-space_format-change_schema)=
 ## Изменение схемы данных
 
 Предположим, что теперь нужно изменить схему данных, добавив в нее новые поля:
@@ -422,7 +407,7 @@ local _, err = vshard_router.callrw(bucket_id, 'projects.delete_project', {proje
 * `role (string)` в спейс `users`.
 
 По умолчанию в полях `projects.deadline` и `due_date(datetime)` должно быть значение `2999-12-31T00:00:00Z`, а в поле
-`users.role` -- значение `not set`.
+`users.role` — значение `not set`.
 Функцию `app.get_project_data` нужно также переписать, чтобы отображались новые поля.
 
 Новая схема данных будет выглядеть так:
@@ -433,7 +418,6 @@ local _, err = vshard_router.callrw(bucket_id, 'projects.delete_project', {proje
 
 Миграции выполняются в лексикографическом порядке, поэтому им даны нумерованные названия: (`0001_my_migr.lua`, `2023_12_24_migr.lua`).
 
-(user_guide-space_format-change_schema-migrations)=
 ### Выполнение миграции
 
 Выполнить миграцию можно с помощью утилиты [tt CLI](https://www.tarantool.io/ru/doc/latest/tooling/tt_cli/). Для этого:
@@ -442,7 +426,7 @@ local _, err = vshard_router.callrw(bucket_id, 'projects.delete_project', {proje
 
    ```shell
    cd cluster
-   cp -a migration_next/* migrations/scenario/ 
+   cp -a migration_next/* migrations/scenario/
    ```
 
 2. Загрузите миграции в [централизованное хранилище](https://www.tarantool.io/ru/doc/latest/tooling/tt_cli/cluster/#publish):
@@ -459,23 +443,23 @@ local _, err = vshard_router.callrw(bucket_id, 'projects.delete_project', {proje
    docker compose exec tarantool-router-msk tt migrations apply http://etcd1:2379/tdb --tarantool-username=admin --tarantool-password=secret-cluster-cookie
    cd ..
    ```
-   
+
    В случае успеха вывод будет выглядеть так:
 
    ```shell
-   • router-msk:              
+   • router-msk:
    •     001_test.lua: skipped, already applied
    •     002_test.lua: successfully applied
    •     002_test_upgrade.lua: successfully applied
-   • router-spb:              
+   • router-spb:
    •     001_test.lua: skipped, already applied
    •     002_test.lua: successfully applied
    •     002_test_upgrade.lua: successfully applied
-   • storage-1:               
+   • storage-1:
    •     001_test.lua: skipped, already applied
    •     002_test.lua: successfully applied
    •     002_test_upgrade.lua: successfully applied
-   • storage-2:               
+   • storage-2:
    •     001_test.lua: skipped, already applied
    •     002_test.lua: successfully applied
    •     002_test_upgrade.lua: successfully applied
@@ -530,7 +514,6 @@ local _, err = vshard_router.callrw(bucket_id, 'projects.delete_project', {proje
 
 Узнать подробнее о том, как хранятся персистентные функции, можно в спейсе [box.space._func](https://www.tarantool.io/ru/doc/latest/reference/reference_lua/box_space/_func/).
 
-(user_guide-space_format-stop_example)=
 ## Остановка стенда
 
 Чтобы остановить стенд, выполните в локальном терминале следующую команду:

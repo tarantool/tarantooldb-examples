@@ -8,45 +8,41 @@
 
 Содержание:
 
-* [](user_guide-go_crud-prereq)
-* [](user_guide-go_crud-start_example)
-* [](user_guide-go_crud-run_application)
-* [](user_guide-go_crud-stop_example)
+* [Пререквизиты](#пререквизиты)
+* [Запуск стенда](#запуск-стенда)
+* [Запуск приложения](#запуск-приложения)
+* [Остановка стенда](#остановка-стенда)
 
-(user_guide-go_crud-prereq)=
 ## Пререквизиты
 
 Для выполнения примера требуются:
 
-* установленный [Docker-образ](install_docker-image) Tarantool DB;
+* установленный [Docker-образ](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install/install_docker) Tarantool DB;
 * приложение Docker Compose;
 * исходные файлы примера `go_crud`.
 
-  ```{admonition} Примечание
-  :class: note
+>[!NOTE]
+> Есть два способа получить исходные файлы примера:
+>
+> * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
+>   Пример архива: `tarantooldb-documentation-3.0.0.tar.gz`.
+>   Пример `go_crud` расположен в таком архиве в директории `./doc/examples/go_crud/`.
+>
+> * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>   В архиве пример `go_crud` расположен в директории `examples/go_crud`.
 
-  Есть два способа получить исходные файлы примера:
-
-  * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
-    Пример архива: `tarantooldb-documentation-3.0.0.tar.gz`.
-    Пример `go_crud` расположен в таком архиве в директории `./doc/examples/go_crud/`.
-    
-  * Отдельный архив [go_crud.tar.gz](https://tarantool.io/ru/tarantooldb/doc/latest/examples/go_crud/go_crud.tar.gz), скачанный c сайта Tarantool.
-  ```
- 
-(user_guide-go_crud-start_example)=
 ## Запуск стенда
 
 Для успешного запуска должны быть свободны следующие порты:
 
 * 2379
-* 3301--3308
+* 3301–3308
 * 8081
 
 Перейдите в директорию `go_crud/tt`:
 
 ```shell
-cd ./doc/examples/go_crud/tt
+cd examples/go_crud/tt
 ```
 
 Стенд состоит из:
@@ -54,7 +50,7 @@ cd ./doc/examples/go_crud/tt
   - 2 роутера;
   - 2 набора реплик по 3 хранилища;
 - кластера etcd из 3 узлов;
-- 1 [Tarantool Cluster Manager](getting_started-tcm) (TCM);
+- 1 [Tarantool Cluster Manager](https://www.tarantool.io/docs/tdb/ru/3_x/getting_started#getting_started-tcm) (TCM);
 - клиентского приложения, подающего нагрузку.
 
 Запустите всё, кроме клиентского приложения, следующей командой:
@@ -63,7 +59,7 @@ cd ./doc/examples/go_crud/tt
 make start
 ```
 
-После запуска должны работать все контейнеры, кроме [init_host](admin_guide-deploy_docker_compose-init_host).
+После запуска должны работать все контейнеры, кроме [init_host](../up_with_docker_compose/deploy_docker_compose.md#контейнер-init_host).
 
 Также после запуска кластера становится доступен веб-интерфейс TCM.
 Для входа в TCM откройте в браузере адрес [http://localhost:8081](http://localhost:8081).
@@ -74,7 +70,7 @@ make start
 
 В TCM откройте вкладку **Stateboard**. После применения настроек кластер будет выглядеть так:
 
-![](/images/tcm-stateboard.png)
+![](images/tcm-stateboard.png)
 
 Выберите в наборе реплик `router-msk` узел `router-msk` и в открывшемся окне перейдите на вкладку **Terminal**.
 Во вкладке **Terminal** проверьте наличие спейса `test`:
@@ -85,14 +81,13 @@ box.space
 
 Спейс `test` должен присутствовать в выводе, он создается при запуске кластера.
 
-(user_guide-go_crud-run_application)=
 ## Запуск приложения
 
 Откройте вторую вкладку терминала.
 В этой вкладке перейдите в директорию `go_crud/go`:
 
 ```shell
-cd ./doc/examples/go_crud/go
+cd examples/go_crud/go
 ```
 
 Запустите Go-приложение:
@@ -103,7 +98,7 @@ go run -tags go_tarantool_ssl_disable main.go
 
 Здесь:
 
-* `go_tarantool_ssl_disable` -- опция, отключающая поддержку TLS.
+* `go_tarantool_ssl_disable` — опция, отключающая поддержку TLS.
   Так как для поддержки TLS требуется установленный OpenSSL 3.x, для простоты в примере поддержка TLS отключена.
 
 Вывод после окончания работы приложения выглядит так:
@@ -117,7 +112,6 @@ Rows verified
 Для этого в веб-интерфейсе TCM перейдите на вкладку **Tuples** и выберите в списке спейс `test`.
 Откроется новая вкладка с содержимым кортежей спейса `test`.
 
-(user_guide-go_crud-stop_example)=
 ## Остановка стенда
 
 Для остановки стенда:
@@ -127,5 +121,5 @@ Rows verified
     ```shell
     make stop
     ```
-  
+
 * Во втором терминале выполните команду `Ctrl + Z`.

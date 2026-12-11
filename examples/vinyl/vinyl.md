@@ -1,47 +1,42 @@
-(user_guide-vinyl_spaces)=
 # Использование спейсов на движке vinyl
 
 Доступно с версии 3.0.0.
 
 В этом руководстве описаны создание спейса vinyl, его настройка, а также выполнение операций с этим спейсом через модуль CRUD.
 
-Рекомендации по настройке параметров vinyl приведены в разделе [](user_guide-vinyl_setup).
+Рекомендации по настройке параметров vinyl приведены в разделе [Методика настройки движка vinyl в Tarantool DataBase](https://www.tarantool.io/docs/tdb/ru/3_x/user_guide/using_engines/setup_vinyl).
 
-(user_guide-vinyl_spaces-prereq)=
 ## Пререквизиты
 
 Для выполнения примера вам понадобятся:
 
-- установленный [Docker-образ](install_docker-image) Tarantool DB; 
+- установленный [Docker-образ](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install/install_docker) Tarantool DB;
 - приложение Docker Compose;
-- утилита [tt CLI](install-install_tt);
+- утилита [tt CLI](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install_tt);
 - исходные файлы примера `vinyl`.
 
-  ```{admonition} Примечание
-  :class: note
+>[!NOTE]
+> Есть два способа получить исходные файлы примера:
+>
+> * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
+>   Пример архива: `tarantooldb-documentation-3.0.0.tar.gz`.
+>   Пример `vinyl` расположен в таком архиве в директории `./doc/examples/vinyl/`.
+>
+> * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>   В архиве пример `vinyl` расположен в директории `examples/vinyl`.
 
-  Есть два способа получить исходные файлы примера:
-
-  * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
-    Пример архива: `tarantooldb-documentation-3.0.0.tar.gz`.
-    Пример `vinyl` расположен в таком архиве в директории `./doc/examples/vinyl/`.
-    
-  * Отдельный архив [vinyl.tar.gz](https://tarantool.io/ru/tarantooldb/doc/latest/examples/vinyl/vinyl.tar.gz), скачанный c сайта Tarantool.
-  ```
-
-(user_guide-vinyl_spaces-start_example)=
 ## Запуск стенда
 
-Для успешного запуска стенда должны быть свободны следующие порты: 
+Для успешного запуска стенда должны быть свободны следующие порты:
 
 - 2379
-- 3300--3308
+- 3300–3308
 - 8081
 
 Перейдите в папку с примером `vinyl`:
 
 ```shell
-cd ./doc/examples/vinyl/
+cd examples/vinyl/
 ```
 
 Запустите стенд:
@@ -55,7 +50,7 @@ make start
   - 2 роутера;
   - 2 набора реплик по 3 хранилища;
 - кластер etcd из 3 узлов;
-- веб-интерфейс [Tarantool Cluster Manager](getting_started-tcm) (TCM).
+- веб-интерфейс [Tarantool Cluster Manager](https://www.tarantool.io/docs/tdb/ru/3_x/getting_started#getting_started-tcm) (TCM).
 
 После запуска должны работать все контейнеры, кроме `init_host`.
 Контейнер `init_host` используется только для инициализации и завершает свою работу после настройки кластера.
@@ -68,10 +63,9 @@ make start
 - **Username**: `admin`
 - **Password**: `secret`
 
-(user_guide-vinyl_spaces-description)=
 ## Особенности работы с vinyl
 
-При работе с дисковым движком vinyl необходимо учитывать следующие особенности, отличающие его от движка memtx: 
+При работе с дисковым движком vinyl необходимо учитывать следующие особенности, отличающие его от движка memtx:
 
 - функция `len()` возвращает только приблизительное количество кортежей в спейсе.
   Если необходимо точное количество кортежей, используйте функцию `count()` или `pairs():length()`, но имейте в виду, что эти операции
@@ -83,36 +77,40 @@ make start
 
 Подробнее о различиях между vinyl и memtx можно узнать в [документации Tarantool](https://www.tarantool.io/ru/doc/latest/platform/engines/memtx_vinyl_diff/).
 
-(user_guide-vinyl_spaces-create)=
 ## Создание спейса vinyl
 
-В руководстве при запуске кластера применяется [миграция](user_guide-migrations) из файла
+В руководстве при запуске кластера применяется [миграция](https://www.tarantool.io/docs/tdb/ru/3_x/user_guide/migrations) из файла
 `./cluster/migrations/scenario/001_messages.lua` примера `vinyl`.
 В этой миграции создан на движке vinyl шардированный спейс `messages` для хранения пользовательских сообщений:
 
-```{literalinclude} cluster/migrations/scenario/001_messages.lua
-:start-after: local function apply()
-:end-at: helpers.register_sharding_key
-:language: lua
-:dedent:
+```lua
+if is_storage() then
+    box.schema.space.create('messages', { engine = 'vinyl', if_not_exists = true })
+    box.space.messages:format({
+        { name = 'id', type = 'number' },
+        { name = 'bucket_id', type = 'unsigned' },
+        { name = 'text', type = 'string' },
+        { name = 'created_at', type = 'datetime' },
+    })
+
+    box.space.messages:create_index('bucket_id', { parts = { 'bucket_id', 'id' }, if_not_exists = true })
+
+    helpers.register_sharding_key('messages', { 'id' })
 ```
 
-(user_guide-vinyl_spaces-create-index)=
 ### Составной первичный индекс
 
 Спейс `messages` использует составной первичный индекс по двум полям:
 
-```{literalinclude} cluster/migrations/scenario/001_messages.lua
-:start-at: box.space.messages:create_index
-:end-before: helpers.register_sharding_key
-:language: lua
-:dedent:
+```lua
+box.space.messages:create_index('bucket_id', { parts = { 'bucket_id', 'id' }, if_not_exists = true })
+
 ```
 
 Здесь:
 
-- `bucket_id` -- идентификатор виртуального сегмента, используемый для шардирования;
-- `id` -- идентификатор сообщения.
+- `bucket_id` — идентификатор виртуального сегмента, используемый для шардирования;
+- `id` — идентификатор сообщения.
 
 При использовании движка vinyl создание отдельного вторичного индекса по `bucket_id` избыточно и неэффективно по
 двум причинам:
@@ -124,18 +122,18 @@ make start
 Использование составного первичного индекса `{ bucket_id, id }` дает возможность шардирования без издержек вторичного
 индекса.
 
-Для настройки производительности индексов в vinyl доступны следующие параметры конфигурации: 
+Для настройки производительности индексов в vinyl доступны следующие параметры конфигурации:
 
-- `vinyl.bloom_fpr` -- коэффициент ложноположительного срабатывания фильтра Блума.
+- `vinyl.bloom_fpr` — коэффициент ложноположительного срабатывания фильтра Блума.
   Чем ниже значение, тем точнее фильтр, но больше потребление памяти.
   Значение по умолчанию: 0.05;
-- `vinyl.page_size` -- размер страницы при чтении и записи в байтах.
+- `vinyl.page_size` — размер страницы при чтении и записи в байтах.
   Значение по умолчанию: 8192;
-- `vinyl.range_size` -- максимальный размер диапазона по умолчанию (в байтах);
-- `vinyl.run_count_per_level` -- максимальное количество `.run`-файлов на каждом уровне LSM-дерева.
+- `vinyl.range_size` — максимальный размер диапазона по умолчанию (в байтах);
+- `vinyl.run_count_per_level` — максимальное количество `.run`-файлов на каждом уровне LSM-дерева.
   Чем больше значение, тем шире LSM-дерево.
   Значение по умолчанию: 2;
-- `vinyl.run_size_ratio` -- соотношение между размерами уровней в LSM-дереве.
+- `vinyl.run_size_ratio` — соотношение между размерами уровней в LSM-дереве.
   Чем меньше значение, тем выше LSM-дерево.
   Значение по умолчанию: 3.5.
 
@@ -147,20 +145,15 @@ make start
 Подробную информацию о поддерживаемых опциях конфигурации для движка vinyl можно найти в
 [документации Tarantool](https://www.tarantool.io/ru/doc/latest/reference/configuration/configuration_reference/#vinyl).
 
-(user_guide-vinyl_spaces-create-sharding_key)=
 ### Регистрация ключа шардирования
 
 Модуль `CRUD` по умолчанию вычисляет `bucket_id` по первичному ключу, поэтому в миграции необходимо явно указать `id`
 в качестве ключа шардирования:
 
-```{literalinclude} cluster/migrations/scenario/001_messages.lua
-:start-at: helpers.register_sharding_key
-:end-at: helpers.register_sharding_key
-:language: lua
-:dedent:
+```lua
+helpers.register_sharding_key('messages', { 'id' })
 ```
 
-(user_guide-vinyl_spaces-crud)=
 ## Работа с данными через модуль CRUD
 
 Чтобы начать работу с базой данных через интерактивную консоль Tarantool, нужно подключиться к узлу кластера.
@@ -173,7 +166,7 @@ make start
   tt connect admin:secret-cluster-cookie@localhost:3301
   ```
 
-Подключитесь к роутеру `router-msk`, используя **первый способ** -- через TCM. Для этого:
+Подключитесь к роутеру `router-msk`, используя **первый способ** — через TCM. Для этого:
 
 1. Перейдите в раздел **Stateboard**.
 2. Нажмите на набор реплик `router-msk`.
@@ -181,12 +174,11 @@ make start
 
 Теперь вы находитесь в интерактивной консоли Tarantool и можете выполнять запросы к кластеру.
 
-(user_guide-vinyl_spaces-crud-functions)=
 ### Определение вспомогательной функции
 
 Для удобства ввода данных добавьте в консоль следующую вспомогательную функцию:
 
-- `now()` -- функция возвращает текущее время: 
+- `now()` — функция возвращает текущее время:
 
   ```lua
   function now()
@@ -195,7 +187,6 @@ make start
   end
   ```
 
-(user_guide-vinyl_spaces-crud-insert)=
 ### Вставка данных
 
 Во вкладке **Terminal** добавьте несколько сообщений в спейс `messages` с помощью метода `crud.insert_object_many`:
@@ -210,7 +201,6 @@ crud.insert_object_many('messages', {
 })
 ```
 
-(user_guide-vinyl_spaces-crud-select)=
 ### Выборка данных
 
 Посмотрите содержимое спейса, используя операцию `crud.select()`:
@@ -235,7 +225,6 @@ crud.select('messages')
 ...
 ```
 
-(user_guide-vinyl_spaces-crud-get)=
 ### Получение одной записи
 
 Прочитайте запись с `id = 1`:
@@ -256,7 +245,6 @@ crud.get('messages', { box.NULL, 1 })
 ...
 ```
 
-(user_guide-vinyl_spaces-crud-update)=
 ### Обновление записи
 
 Обновите сообщение с `id = 2`, изменив его текст:
@@ -277,7 +265,6 @@ crud.update('messages', { box.NULL, 2 }, { {'=', 'text', 'Some text'} })
 ...
 ```
 
-(user_guide-vinyl_spaces-crud-delete)=
 ### Удаление записи
 
 Удалите сообщение с `id = 1`:
@@ -297,11 +284,9 @@ crud.delete('messages', { box.NULL, 1 })
 ...
 ```
 
-```{note}
-Операция `delete` в vinyl **не возвращает** удалённый кортеж.
-```
+>[!NOTE]
+> Операция `delete` в vinyl **не возвращает** удалённый кортеж.
 
-(user_guide-vinyl_spaces-stop_example)=
 ## Остановка стенда
 
 Чтобы остановить стенд, выполните в локальном терминале следующую команду:
