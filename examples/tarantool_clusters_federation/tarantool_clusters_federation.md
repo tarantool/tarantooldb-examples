@@ -1,66 +1,57 @@
-(admin_guide-tcf-example)=
 # Запуск кластеров Tarantool DataBase с TCF и настройка репликатора
 
 В этом руководстве показано, как запустить два независимых кластера Tarantool DB в Docker в связке с [Tarantool Clusters Federation](https://www.tarantool.io/ru/clustersfederation/doc/latest/) (TCF)
 и настроить работу репликатора между кластерами.
 
-```{admonition} Примечание
-:class: note
-
-TCF поддерживает репликацию шардированных данных в спейсах с асинхронным режимом репликации.
-Это означает, что передача [словарей](user_guide-dictionary) через TCF недоступна.
-```
+>[!NOTE]
+> TCF поддерживает репликацию шардированных данных в спейсах с асинхронным режимом репликации.
+> Это означает, что передача [словарей](https://www.tarantool.io/docs/tdb/ru/3_x/user_guide/dictionary) через TCF недоступна.
 
 Для работы Tarantool Clusters Federation необходимы:
 
-* активный кластер Tarantool DB -- с него идет чтение реплицируемых данных;
-* пассивный кластер Tarantool DB -- на него идет запись реплицируемых данных;
-* [etcd](https://etcd.io/) -- для восстановления после сбоя (failover) кластеров Tarantool DB;
-* репликатор TCF -- бинарные файлы `tcf-destination` и `tcf-gateway`.
-  Инструкция о том, как получить эти файлы, приведена ниже, в секции [](admin_guide-tcf-example-start_example).
+* активный кластер Tarantool DB — с него идет чтение реплицируемых данных;
+* пассивный кластер Tarantool DB — на него идет запись реплицируемых данных;
+* [etcd](https://etcd.io/) — для восстановления после сбоя (failover) кластеров Tarantool DB;
+* репликатор TCF — бинарные файлы `tcf-destination` и `tcf-gateway`.
+  Инструкция о том, как получить эти файлы, приведена ниже, в секции [Запуск стенда](#запуск-стенда).
 
 Содержание:
 
-* [](admin_guide-tcf-example-prereq)
-* [](admin_guide-tcf-example-start_example)
-* [](admin_guide-tcf-example-migration)
-* [](admin_guide-tcf-example-replication-1-2)
-* [](admin_guide-tcf-example-change_status)
-* [](admin_guide-tcf-example-replication-2-1)
-* [](admin_guide-tcf-example-stop_example)
+* [Пререквизиты](#пререквизиты)
+* [Запуск стенда](#запуск-стенда)
+* [Описание миграции](#описание-миграции)
+* [Репликация данных с первого кластера на второй](#репликация-данных-с-первого-кластера-на-второй)
+* [Изменение направления межкластерной репликации](#изменение-направления-межкластерной-репликации)
+* [Репликация данных со второго кластера на первый](#репликация-данных-со-второго-кластера-на-первый)
+* [Отключение стенда](#отключение-стенда)
 
-(admin_guide-tcf-example-prereq)=
 ## Пререквизиты
 
 Для выполнения примера требуются:
 
-* установленный [Docker-образ](install_docker-image) Tarantool DB;
+* установленный [Docker-образ](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install/install_docker) Tarantool DB;
 * архив для развёртывания TCF версии 0.7.0.
   Архив можно скачать в личном кабинете tarantool.io, в разделе [tcf/release/](https://www.tarantool.io/ru/accounts/customer_zone/packages/tcf/release);
 * приложение Docker Compose;
 * исходные файлы примера `tarantool_clusters_federation`;
 
-  ```{admonition} Примечание
-  :class: note
-
-  Есть два способа получить исходные файлы примера:
-
-  * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
-    Пример архива: `tarantooldb-documentation-3.1.1.tar.gz`.
-    Пример `tarantool_clusters_federation` расположен в таком архиве в директории `./doc/examples/tarantool_clusters_federation/`.
-
-  * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
-    В архиве пример `tarantool_clusters_federation` расположен в директории `examples/tarantool_clusters_federation`.
-  ```
+>[!NOTE]
+> Есть два способа получить исходные файлы примера:
+>
+> * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
+>   Пример архива: `tarantooldb-documentation-3.1.1.tar.gz`.
+>   Пример `tarantool_clusters_federation` расположен в таком архиве в директории `./doc/examples/tarantool_clusters_federation/`.
+>
+> * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>   В архиве пример `tarantool_clusters_federation` расположен в директории `examples/tarantool_clusters_federation`.
 
 
-(admin_guide-tcf-example-start_example)=
 ## Запуск стенда
 
 Перейдите в директорию с примером:
 
 ```shell
-cd ./doc/examples/tarantool_clusters_federation/
+cd examples/tarantool_clusters_federation/
 ```
 
 Загрузите в эту директорию архив для развёртывания TCF и распакуйте его в новой папке `tcf_archive`:
@@ -72,7 +63,7 @@ tar -xzvf tcf-<VERSION>.tar.gz --directory tcf_archive
 
 Здесь:
 
-- `VERSION` -- версия продукта.
+- `VERSION` — версия продукта.
 
 Пример: `tcf-0.7.0.tar.gz`.
 
@@ -108,7 +99,7 @@ make start
 Запущенный стенд состоит из:
 * двух кластеров Tarantool DB. Каждый кластер содержит 2 роутера и 2 набора реплик по 3 хранилища;
 * кластера etcd из трех узлов;
-* 1 [Tarantool Cluster Manager](getting_started-tcm) (TCM);
+* 1 [Tarantool Cluster Manager](https://www.tarantool.io/docs/tdb/ru/3_x/getting_started#getting_started-tcm) (TCM);
 * сервиса репликатора Tarantool Clusters Federation.
 
 На запущенном стенде настроена репликация из [**активного кластера 1**](http://localhost:8001) в [**пассивный кластер 2**](http://localhost:8002).
@@ -116,18 +107,24 @@ make start
 Подробная информация о доступных [опциях конфигурации TCF](https://www.tarantool.io/ru/clustersfederation/doc/latest/references/configuration_reference_cluster_yaml/) и [настройке TCF через веб-интерфейс](https://www.tarantool.io/ru/clustersfederation/doc/latest/references/configuration_reference_cluster_ui/)
 приведена в документации Tarantool Clusters Federation.
 
-(admin_guide-tcf-example-migration)=
 ## Описание миграции
 В примере создан спейс `writers` со следующим форматом:
 
-```{literalinclude} migrations/scenario/000001_create_writers_space.lua
-:start-after: apply_scenario()
-:end-before: helpers.register_sharding_key
-:language: lua
-:dedent:
+```lua
+local space = box.schema.space.create('writers')
+
+space:format({
+    {name = 'id', type = 'number'},
+    {name = 'bucket_id', type = 'number'},
+    {name = 'name', type = 'string'},
+    {name = 'age', type = 'number'},
+})
+
+space:create_index('primary', {parts = {'id'}})
+space:create_index('bucket_id', {parts = {'bucket_id'}})
+
 ```
 
-(admin_guide-tcf-example-replication-1-2)=
 ## Репликация данных с первого кластера на второй
 
 Подключитесь к роутеру `router-msk` в кластере 1 через TCM. Для этого:
@@ -154,9 +151,8 @@ crud.insert_object('writers', {
 В открывшейся вкладке видно, что в спейс добавлен новый кортеж `Haruki Murakami`.
 
 Теперь переключитесь на второй кластер (`Tarantool DB Cluster 2`) в левом верхнем меню TCM.
-Откройте вкладку **Tuples** и и убедитесь, что репликация на первый кластер прошла успешно -- в спейсе `writers` тоже появился новый кортеж.
+Откройте вкладку **Tuples** и и убедитесь, что репликация на первый кластер прошла успешно — в спейсе `writers` тоже появился новый кортеж.
 
-(admin_guide-tcf-example-change_status)=
 ## Изменение направления межкластерной репликации
 
 В TCF один кластер имеет активный *статус* и принимает все запросы от приложения.
@@ -187,23 +183,22 @@ http://localhost:8002/tcf/status
 active
 ```
 
-Видно, что направление репликации переключилось -- теперь второй кластер стал активным, а первый -- пассивным.
+Видно, что направление репликации переключилось — теперь второй кластер стал активным, а первый — пассивным.
 
 Восстановите работу экземпляра в первом кластере:
 ```shell
 docker compose -f cluster1/docker-compose.yml start cluster1-storage-1-msk
 ```
 
-(admin_guide-tcf-example-replication-2-1)=
 ## Репликация данных со второго кластера на первый
 
 Подключитесь к роутеру `router-msk` во втором кластере через TCM. Для этого:
-	
+
 1. В TCM выберите кластер `Tarantool DB Cluster 2` в выпадающем списке **Clusters** над вкладкой **Stateboard**.
 2. Перейдите на вкладку **Stateboard**.
 3. Нажмите на набор реплик `router-msk`.
 4. Выберите узел `router-msk` и в открывшемся окне перейдите на вкладку **Terminal**.
-	
+
 Во вкладке **Terminal** добавьте в спейс новый кортеж:
 
 ```shell
@@ -219,11 +214,10 @@ crud.insert_object('writers', {
 Проверьте, что в спейсе появились данные.
 Для этого в TCM перейдите на вкладку **Tuples** и выберите в списке спейс `writers`.
 В открывшейся вкладке видно, что в спейс добавлен новый кортеж `Eiji Mikage`.
-	
-Теперь переключитесь на первый кластер (`Tarantool DB Cluster 1`) в левом верхнем меню TCM.
-Откройте вкладку **Tuples** и убедитесь, что репликация на первый кластер прошла успешно -- в спейсе `writers` тоже появился новый кортеж.
 
-(admin_guide-tcf-example-stop_example)=
+Теперь переключитесь на первый кластер (`Tarantool DB Cluster 1`) в левом верхнем меню TCM.
+Откройте вкладку **Tuples** и убедитесь, что репликация на первый кластер прошла успешно — в спейсе `writers` тоже появился новый кортеж.
+
 ## Отключение стенда
 
 Чтобы отключить стенд, выполните в локальном терминале следующую команду:

@@ -3,49 +3,43 @@
 В этом руководстве описана миграция данных в Tarantool DB с помощью метода [space:upgrade()](https://www.tarantool.io/ru/doc/latest/platform/ddl_dml/migrations/space_upgrade/).
 `space:upgrade()` позволяет вносить несовместимые изменения в формат спейса, например изменить название спейса или удалить его.
 
-```{admonition} Ограничения
-:class: note
+>[!NOTE]
+> **Ограничения**
+>
+> Поля, которые используются для индексации, изменять нельзя.
 
-Поля, которые используются для индексации, изменять нельзя.
-```
-
-Подробнее о миграции можно прочитать в разделе [Миграция данных](user_guide-migrations).
+Подробнее о миграции можно прочитать в разделе [Миграция данных](https://www.tarantool.io/docs/tdb/ru/3_x/user_guide/migrations).
 
 Руководство включает следующие шаги:
 
-* [](user_guide-space_upgrade-prereq)
-* [](user_guide-space_upgrade-schema)
-* [](user_guide-space_upgrade-files)
-* [](user_guide-space_upgrade-start_example)
-* [](user_guide-space_upgrade-load_data)
-* [](user_guide-space_upgrade-description)
-* [](user_guide-space_upgrade-migration_code)
-* [](user_guide-space_upgrade-run_migration)
-* [](user_guide-space_upgrade-stop_example)
+* [Пререквизиты](#пререквизиты)
+* [Схема данных](#схема-данных)
+* [Используемые файлы](#используемые-файлы)
+* [Запуск стенда](#запуск-стенда)
+* [Загрузка данных](#загрузка-данных)
+* [Метод space:upgrade()](#метод-spaceupgrade)
+* [Определение кода миграций](#определение-кода-миграций)
+* [Запуск миграции](#запуск-миграции)
+* [Остановка стенда](#остановка-стенда)
 
-(user_guide-space_upgrade-prereq)=
 ## Пререквизиты
 
 Для выполнения примера требуются:
-* установленный [Docker-образ](install_docker-image) Tarantool DB;
+* установленный [Docker-образ](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install/install_docker) Tarantool DB;
 * приложение Docker Compose;
-* утилита [tt CLI](install-install_tt);
-* исходные файлы примера `space_upgrade`. 
+* утилита [tt CLI](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install_tt);
+* исходные файлы примера `space_upgrade`.
 
-  ```{admonition} Примечание
-  :class: note
+>[!NOTE]
+> Есть два способа получить исходные файлы примера:
+>
+> * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
+>   Пример архива: `tarantooldb-documentation-3.1.1.tar.gz`.
+>   Пример `space_upgrade` расположен в таком архиве в директории `./doc/examples/space_upgrade/`.
+>
+> * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>   В архиве пример `space_upgrade` расположен в директории `examples/space_upgrade`.
 
-  Есть два способа получить исходные файлы примера:
-
-  * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
-    Пример архива: `tarantooldb-documentation-3.1.1.tar.gz`.
-    Пример `space_upgrade` расположен в таком архиве в директории `./doc/examples/space_upgrade/`.
-
-  * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
-    В архиве пример `space_upgrade` расположен в директории `examples/space_upgrade`.
-  ```
-
-(user_guide-space_upgrade-schema)=
 ## Схема данных
 
 В примере используется база данных для системы управления проектами, которая состоит из трех спейсов: `projects` (проекты), `tasks` (задачи),
@@ -65,32 +59,30 @@
 
 ![Схема данных 2](images/schema2.drawio.svg)
 
-(user_guide-space_upgrade-files)=
 ## Используемые файлы
 
 В руководстве используются следующие файлы примера `space_upgrade`:
 
-- `cluster/` -- директория c файлами для запуска кластера Tarantool DB:
-  - `config.yml` -- конфигурация и топология кластера;
-  - `docker-compose.yml` -- описание узлов кластера Tarantool DB;
-  - `migrations/scenario/` и `migration_next/` -- директории, содержащие файлы с описанием миграций;
-- `tools/` -- директория с файлами для запуска кластера etcd и TCM:
-  - `docker-compose.yml` -- описание узлов кластера etcd;
-  - `tcm.yml` -- конфигурация для запуска [Tarantool Cluster Manager](https://www.tarantool.io/ru/doc/latest/reference/tooling/tcm/).
+- `cluster/` — директория c файлами для запуска кластера Tarantool DB:
+  - `config.yml` — конфигурация и топология кластера;
+  - `docker-compose.yml` — описание узлов кластера Tarantool DB;
+  - `migrations/scenario/` и `migration_next/` — директории, содержащие файлы с описанием миграций;
+- `tools/` — директория с файлами для запуска кластера etcd и TCM:
+  - `docker-compose.yml` — описание узлов кластера etcd;
+  - `tcm.yml` — конфигурация для запуска [Tarantool Cluster Manager](https://www.tarantool.io/ru/doc/latest/reference/tooling/tcm/).
 
-(user_guide-space_upgrade-start_example)=
 ## Запуск стенда
 
 Для успешного запуска должны быть свободны следующие порты:
 
 * 2379
-* 3301--3308
+* 3301–3308
 * 8081
 
 Перейдите в директорию примера `space_upgrade`:
 
 ```
-cd ./doc/examples/space_upgrade/
+cd examples/space_upgrade/
 ```
 
 Запустите стенд:
@@ -103,10 +95,10 @@ make start
 - кластера Tarantool DB:
   - 2 роутера;
   - 2 набора реплик по 3 хранилища;
-  - 1 [Tarantool Cluster Manager](getting_started-tcm) (TCM);
+  - 1 [Tarantool Cluster Manager](https://www.tarantool.io/docs/tdb/ru/3_x/getting_started#getting_started-tcm) (TCM);
 - кластера etcd из 3 узлов.
 
-После запуска должны работать все контейнеры, кроме [init_host](admin_guide-deploy_docker_compose-init_host).
+После запуска должны работать все контейнеры, кроме [init_host](../up_with_docker_compose/deploy_docker_compose.md#контейнер-init_host).
 
 Также после запуска кластера становится доступен веб-интерфейс TCM.
 Для входа в TCM откройте в браузере адрес [http://localhost:8081](http://localhost:8081).
@@ -122,9 +114,8 @@ make start
 box.space
 ```
 
-Проверьте, что в выводе есть спейсы `projects`, `tasks` и `users` -- эти спейсы создаются при запуске кластера.
+Проверьте, что в выводе есть спейсы `projects`, `tasks` и `users` — эти спейсы создаются при запуске кластера.
 
-(user_guide-space_upgrade-load_data)=
 ## Загрузка данных
 
 Исходный код миграции приведен в файле `001_test.lua` в директории `./cluster/migrations/scenario/` примера `space_upgrade`.
@@ -144,10 +135,9 @@ tt crud import \
 ```
 
 Проверьте, что в спейсах появились данные.
-Для этого в веб-интерфейсе TCM перейдите на вкладку **Tuples** и выберите в списке нужный спейс -- `users`, `tasks` или `projects`.
+Для этого в веб-интерфейсе TCM перейдите на вкладку **Tuples** и выберите в списке нужный спейс — `users`, `tasks` или `projects`.
 Откроется новая вкладка с содержимым кортежей выбранного спейса.
 
-(user_guide-space_upgrade-description)=
 ## Метод space:upgrade()
 
 `space:upgrade()` принимает следующие аргументы:
@@ -159,73 +149,81 @@ tt crud import \
     Функция должна быть идемпотентной, чтобы избежать ошибки миграции или получения некорректных данных при чтении данных из спейса во время миграции.
 а из этого следует, что `func` может быть применена к `tuple` несколько раз.
   - `mode`: режим работы `space:upgrade`. Возможные значения:
-    - `dryrun` -- проверка корректности миграции. Функция `func` выполняется на каждом кортеже, но данные не меняются;
-    - `upgrade` -- обновление данных;
-    - `dryrun+upgrade` -- запуск проверки миграции, после которой при отсутствии ошибок выполняется `upgrade`.
+    - `dryrun` — проверка корректности миграции. Функция `func` выполняется на каждом кортеже, но данные не меняются;
+    - `upgrade` — обновление данных;
+    - `dryrun+upgrade` — запуск проверки миграции, после которой при отсутствии ошибок выполняется `upgrade`.
 - `is_async` - булевый флаг неблокируемого выполнения `space:upgrade()`.
 
-(space_upgrade-note-start)=
-```{admonition} Примечание
-:class: note
-  
-Выполнение миграции через `space:upgrade()` может занимать продолжительное время.
-Чтобы избежать в процессе миграции ошибок вида `TimedOut: timed out`, выполните **одно** из действий ниже:
-  
-- перед применением миграции включите асинхронный режим работы `space:upgrade()` с помощью флага `is_async = true`;
-- увеличьте для tt CLI время ожидания на завершение операции на экземпляре. Для этого при запуске миграции укажите в
-  команде tt migrations apply опцию `--execution-timeout=240`.
-  Узнать больше про эту опцию можно в [документации tt CLI](https://www.tarantool.io/ru/doc/latest/tooling/tt_cli/migrations/#options).
-  
-В данном руководстве используется **второй вариант** -- с опцией `execution-timeout`.
-```
-(space_upgrade-note-end)=
+>[!NOTE]
+> Выполнение миграции через `space:upgrade()` может занимать продолжительное время.
+> Чтобы избежать в процессе миграции ошибок вида `TimedOut: timed out`, выполните **одно** из действий ниже:
+>
+> - перед применением миграции включите асинхронный режим работы `space:upgrade()` с помощью флага `is_async = true`;
+> - увеличьте для tt CLI время ожидания на завершение операции на экземпляре. Для этого при запуске миграции укажите в
+>   команде tt migrations apply опцию `--execution-timeout=240`.
+>   Узнать больше про эту опцию можно в [документации tt CLI](https://www.tarantool.io/ru/doc/latest/tooling/tt_cli/migrations/#options).
+>
+> В данном руководстве используется **второй вариант** — с опцией `execution-timeout`.
 
 `space:upgrade()` возвращает объект `future`. По нему можно узнать статус миграции (`future:info`),
 отменить миграцию (`future:cancel`) или дождаться окончания миграции (`future:wait`).
 
 Подробная информация о методе `space:upgrade()` приведена в [документации Tarantool](https://www.tarantool.io/ru/doc/latest/platform/ddl_dml/migrations/space_upgrade/).
 
-(user_guide-space_upgrade-migration_code)=
 ## Определение кода миграций
 
 Исходный код миграции приведен в файле `cluster/migration_next/002_test.lua` примера `migrations_space_upgrade`.
 
-(user_guide-space_upgrade-migration_code-projects)=
 ### Спейс projects
 
-В спейсе `projects` нужно добавить поле `assigned_manager_id` между полями `name` и `description`. 
+В спейсе `projects` нужно добавить поле `assigned_manager_id` между полями `name` и `description`.
 При работе с кортежами используется встроенная библиотека [`box.tuple`](https://www.tarantool.io/ru/doc/latest/reference/reference_lua/box_tuple/).
 
 Определите функцию для изменения кортежей:
 
-```{literalinclude} cluster/migration_next/002_test.lua
-:start-at: Функция для преобразования кортежей в спейсе projects
-:end-before: local projects_migration
-:language: lua
-:dedent:
+```lua
+-- Функция для преобразования кортежей в спейсе projects
+box.schema.func.create('__migrator_projects_002', { -- Давайте функции название с номером миграции
+    language = 'lua', -- Функция на Lua
+    is_deterministic = true, -- Функция детерминированная
+    body = [[
+        function(t)
+            if #t == 4 then
+                return t:update({{'!', 4, box.NULL}})
+            end
+            return t
+        end
+    ]]
+})
+
 ```
 
 Теперь обновите формат спейса с помощью `space:upgrade()`.
 `space:upgrade()` возвращает объект `future`.
 Запишите этот объект в переменную `projects_migration`, чтобы отслеживать прогресс миграции:
 
-```{literalinclude} cluster/migration_next/002_test.lua
-:start-at: local projects_migration
-:end-before: rawset(_G, '__projects_migration
-:language: lua
-:dedent:
+```lua
+local projects_migration = box.space.projects:upgrade({
+    func = '__migrator_projects_002',
+    format = {
+        { name = 'project_id', type = 'uuid' },
+        { name = 'bucket_id', type = 'unsigned' },
+        { name = 'name', type = 'string' },
+        -- Добавили поле assigned_manager_id
+        { name = 'assigned_manager_id', type = 'uuid', is_nullable = true },
+        { name = 'description', type = 'string', is_nullable = true },
+    },
+    mode = 'dryrun+upgrade',
+    is_async = true,
+})
 ```
 
 Сохраните объект `projects_migration` в глобальную переменную, чтобы иметь к ней доступ из консоли tt:
 
-```{literalinclude} cluster/migration_next/002_test.lua
-:start-at: rawset(_G, '__projects_migration
-:end-at: rawset(_G, '__projects_migration
-:language: lua
-:dedent:
+```lua
+rawset(_G, '__projects_migration', projects_migration)
 ```
 
-(user_guide-space_upgrade-migration_code-tasks)=
 ### Спейс tasks
 
 В спейсе `tasks` нужно:
@@ -234,33 +232,61 @@ tt crud import \
 
 Определите функцию для изменения кортежей:
 
-```{literalinclude} cluster/migration_next/002_test.lua
-:start-at: Функция для преобразования кортежей в спейсе tasks
-:end-before: local tasks_migration
-:language: lua
-:dedent:
+```lua
+-- Функция для преобразования кортежей в спейсе tasks
+box.schema.func.create('__migrator_tasks_002', {
+    language = 'lua',
+    is_deterministic = true,
+    body = [[
+        function(t)
+            -- Задана дата по умолчанию для due_date
+            local datetime = require('datetime')
+            local due_date = datetime.new({year=2999, month=12, day=31})
+            -- Проверили количество полей. Если полей 7, это означает, что поле due_date добавлено не было
+            if #t == 7 then
+                -- Чтобы изменить тип поля, старое поле нужно удалить и добавить вместо него новое
+                -- Для этого подходит функция `tuple:transform`
+                -- https://www.tarantool.io/en/doc/latest/reference/reference_lua/box_tuple/transform/
+                -- t:transform(5, 1, 0) удаляет одно поле, начиная с пятого (status), и добавляет вместо него число 0
+                -- update({{"!", 8, due_date}}) добавляет поле в конец, на восьмую позицию, и присваивает полю значение due_date
+                return t:transform(5, 1, 0):update({{"!", 8, due_date}})
+            end
+            return t
+        end
+    ]],
+})
+
 ```
 
 Обновите формат спейса.
 Запишите объект `future` в переменную `tasks_migration`:
 
-```{literalinclude} cluster/migration_next/002_test.lua
-:start-at: local tasks_migration
-:end-before: rawset(_G, '__tasks_migration
-:language: lua
-:dedent:
+```lua
+local tasks_migration = box.space.tasks:upgrade({
+    func = '__migrator_tasks_002',
+    format = {
+        { name = 'task_id', type = 'uuid' },
+        { name = 'bucket_id', type = 'unsigned' },
+        { name = 'name', type = 'string' },
+        { name = 'description', type = 'string', is_nullable = true },
+        -- Изменили тип поля status
+        { name = 'status', type = 'number' },
+        { name = 'project_id', type = 'uuid' },
+        { name = 'assigned_user_id', type = 'uuid', is_nullable = true },
+        -- Добавили новое поле due_date
+        { name = 'due_date', type = 'datetime' },
+    },
+    mode = 'dryrun+upgrade',
+    is_async = true,
+})
 ```
 
 Сохраните объект `tasks_migration` в глобальную переменную, чтобы иметь к ней доступ из консоли tt:
 
-```{literalinclude} cluster/migration_next/002_test.lua
-:start-at: rawset(_G, '__tasks_migration
-:end-at: rawset(_G, '__tasks_migration
-:language: lua
-:dedent:
+```lua
+rawset(_G, '__tasks_migration', tasks_migration)
 ```
 
-(user_guide-space_upgrade-migration_code-users)=
 ### Спейс users
 
 В спейсе `users` нужно:
@@ -269,33 +295,51 @@ tt crud import \
 
 Определите функцию для изменения кортежей:
 
-```{literalinclude} cluster/migration_next/002_test.lua
-:start-at: Функция для преобразования кортежей в спейсе users
-:end-before: local users_migration
-:language: lua
-:dedent:
+```lua
+-- Функция для преобразования кортежей в спейсе users
+box.schema.func.create('__migrator_users_002',  {
+    language = 'lua',
+    is_deterministic = true,
+    body = [[
+        function(t)
+            -- Проверили, что поле role еще не добавлено
+            if #t == 4 then
+                -- Добавили новое поле на четвертую позицию, между name и contact
+                return t:update({{'!', 4, 'not set'}})
+            end
+            return t
+        end
+    ]],
+})
+
 ```
 
 Обновите формат спейса.
 Запишите объект `future` в переменную `users_migration`:
 
-```{literalinclude} cluster/migration_next/002_test.lua
-:start-at: local users_migration
-:end-before: rawset(_G, '__users_migration
-:language: lua
-:dedent:
+```lua
+local users_migration = box.space.users:upgrade({
+    func = '__migrator_users_002',
+    format = {
+        { name = 'user_id', type = 'uuid' },
+        { name = 'bucket_id', type = 'unsigned' },
+        { name = 'name', type = 'string' },
+        -- Добавили новое поле role
+        { name = 'role', type = 'string' },
+        -- Изменили название поля на contact
+        { name = 'contact', type = 'string' },
+    },
+    mode = 'dryrun+upgrade',
+    is_async = true,
+})
 ```
 
 Сохраните объект `users_migration` в глобальную переменную, чтобы иметь к ней доступ из консоли tt:
 
-```{literalinclude} cluster/migration_next/002_test.lua
-:start-at: rawset(_G, '__users_migration
-:end-at: rawset(_G, '__users_migration
-:language: lua
-:dedent:
+```lua
+rawset(_G, '__users_migration', users_migration)
 ```
 
-(user_guide-space_upgrade-run_migration)=
 ## Запуск миграции
 
 Выполнить миграцию можно с помощью утилиты [tt CLI](https://www.tarantool.io/ru/doc/latest/tooling/tt_cli/). Для этого:
@@ -304,7 +348,7 @@ tt crud import \
 
    ```shell
    cd cluster
-   cp -a migration_next/* migrations/scenario/ 
+   cp -a migration_next/* migrations/scenario/
    ```
 
 2. Загрузите миграции в [централизованное хранилище](https://www.tarantool.io/ru/doc/latest/tooling/tt_cli/cluster/#publish):
@@ -312,21 +356,27 @@ tt crud import \
    ```shell
    tt migrations publish http://admin:secret-cluster-cookie@localhost:2379/tdb/ migrations
    ```
-   
+
    Узнать больше о командах `tt migrations` можно в [документации Tarantool](https://www.tarantool.io/ru/doc/latest/tooling/tt_cli/migrations/).
 
 3. Примените миграции с помощью команды `tt migrations apply`.
 
-   ```{include} /examples/space_upgrade/migrations_space_upgrade.md
-   :start-after: (space_upgrade-note-start)=
-   :end-before: (space_upgrade-note-end)
-   ```
+   >[!NOTE]
+   > Выполнение миграции через `space:upgrade()` может занимать продолжительное время.
+   > Чтобы избежать в процессе миграции ошибок вида `TimedOut: timed out`, выполните **одно** из действий ниже:
+   >
+   > - перед применением миграции включите асинхронный режим работы `space:upgrade()` с помощью флага `is_async = true`;
+   > - увеличьте для tt CLI время ожидания на завершение операции на экземпляре. Для этого при запуске миграции укажите в
+   >   команде tt migrations apply опцию `--execution-timeout=240`.
+   >   Узнать больше про эту опцию можно в [документации tt CLI](https://www.tarantool.io/ru/doc/latest/tooling/tt_cli/migrations/#options).
+   >
+   > В данном руководстве используется **второй вариант** — с опцией `execution-timeout`.
 
    ```shell
    docker compose exec tarantool-router-msk tt migrations apply http://etcd1:2379/tdb --tarantool-username=admin --tarantool-password=secret-cluster-cookie --execution-timeout=240
    cd ..
    ```
-   
+
 Теперь подключитесь к узлу хранилища.
 Для этого в TCM откройте вкладку **Stateboard** и нажмите на набор реплик `storage-1`.
 Выберите узел `storage-1-msk` и в открывшемся окне перейдите на вкладку **Terminal**.
@@ -440,7 +490,6 @@ space_upgrade-tarantool-storage-1-msk  | 2024-02-26 09:13:43.133 [12] main/173/s
 space_upgrade-tarantool-storage-1-msk  | 2024-02-26 09:13:43.163 [12] main/174/space_upgrade_515 I> space upgrade completed
 ```
 
-(user_guide-space_upgrade-stop_example)=
 ## Остановка стенда
 
 Чтобы остановить стенд, выполните в локальном терминале следующую команду:

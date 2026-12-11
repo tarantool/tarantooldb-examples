@@ -1,46 +1,40 @@
-(admin_guide-failover_coordinator)=
 # Использование координаторов отказоустойчивости
 
-В этом руководстве показано, как настроить работу 
-[внешних координаторов отказоустойчивости](admin_guide-failover)
+В этом руководстве показано, как настроить работу
+[внешних координаторов отказоустойчивости](https://www.tarantool.io/docs/tdb/ru/3_x/admin_guide/failover#admin_guide-failover-coordinator)
 (*supervised failover coordinators*).
 
 Содержание:
 
-* [](admin_guide-failover_coordinator-prereq)
-* [](admin_guide-failover_coordinator-start_example)
-* [](admin_guide-failover_coordinator-healthcheck)
-* [](admin_guide-failover_coordinator-stop_example)
+* [Пререквизиты](#пререквизиты)
+* [Запуск стенда](#запуск-стенда)
+* [Проверка работы](#проверка-работы)
+* [Остановка стенда](#остановка-стенда)
 
-(admin_guide-failover_coordinator-prereq)=
 ## Пререквизиты
 
 Для выполнения примера требуются:
 
-* установленные [Docker-образы](install_docker-image) Tarantool DB, Prometheus и Grafana;
+* установленные [Docker-образы](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install/install_docker) Tarantool DB, Prometheus и Grafana;
 * приложение Docker Compose;
 * исходные файлы примера `failover_coordinator`.
 
-  ```{admonition} Примечание
-  :class: note
+>[!NOTE]
+> Есть два способа получить исходные файлы примера:
+>
+> * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
+>   Пример архива: `tarantooldb-documentation-3.1.1.tar.gz`.
+>   Пример `failover_coordinator` расположен в таком архиве в директории `./doc/examples/failover_coordinator/`.
+>
+> * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>   В архиве пример `failover_coordinator` расположен в директории `examples/failover_coordinator`.
 
-  Есть два способа получить исходные файлы примера:
-
-  * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
-    Пример архива: `tarantooldb-documentation-3.1.1.tar.gz`.
-    Пример `failover_coordinator` расположен в таком архиве в директории `./doc/examples/failover_coordinator/`.
-    
-  * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
-    В архиве пример `failover_coordinator` расположен в директории `examples/failover_coordinator`.
-  ```
-
-(admin_guide-failover_coordinator-start_example)=
 ## Запуск стенда
 
 Перейдите в директорию примера `failover_coordinator`:
 
 ```shell
-cd ./doc/examples/failover_coordinator/
+cd examples/failover_coordinator/
 ```
 
 Запустите кластер Tarantool DB:
@@ -50,7 +44,7 @@ make start
 ```
 
 Команда последовательно выполняет следующие шаги:
-1. Запускает централизованное хранилище конфигурации -- кластер etcd;
+1. Запускает централизованное хранилище конфигурации — кластер etcd;
 2. Загружает конфигурацию кластера в централизованное хранилище;
 3. Запускает кластер Tarantool DB;
 4. Загружает миграции в кластер и выполняет их.
@@ -61,16 +55,16 @@ make start
   - 2 роутера;
   - 2 набора реплик по 3 хранилища;
   - 2 координатора отказоустойчивости;
-  - 1 [Tarantool Cluster Manager](getting_started-tcm) (TCM);
+  - 1 [Tarantool Cluster Manager](https://www.tarantool.io/docs/tdb/ru/3_x/getting_started#getting_started-tcm) (TCM);
 - кластера etcd из 3 узлов;
 - средств мониторинга ([Prometheus](https://prometheus.io/), [Grafana](https://grafana.com/)).
 
-После запуска должны работать все контейнеры, кроме [init_host](admin_guide-deploy_docker_compose-init_host).
+После запуска должны работать все контейнеры, кроме [init_host](../up_with_docker_compose/deploy_docker_compose.md#контейнер-init_host).
 
 Также после запуска доступны следующие пользовательские интерфейсы:
-* http://localhost:8081 -- веб-интерфейс TCM;
-* http://localhost:9090 -- веб-интерфейс Prometheus;
-* http://localhost:3000 -- веб-интерфейс Grafana.
+* http://localhost:8081 — веб-интерфейс TCM;
+* http://localhost:9090 — веб-интерфейс Prometheus;
+* http://localhost:3000 — веб-интерфейс Grafana.
 
 Для входа в веб-интерфейс TCM откройте в браузере адрес [http://localhost:8081](http://localhost:8081).
 Логин и пароль для входа:
@@ -81,16 +75,15 @@ make start
 В TCM откройте вкладку **Stateboard**.
 После применения настроек кластер будет выглядеть так:
 
-![](/images/tcm-stateboard.png)
+![](images/tcm-stateboard.png)
 
 На вкладке **Stateboard** вызовите меню **Actions** кластера, нажав на кнопку `...` справа от строки поиска. В меню выберите
 пункт **Supervised failover**. Откроется окно, в котором на вкладке
 **Supervised failover** отображаются все работающие координаторы
 кластера. Активный координатор отмечен в этом списке зелёной галочкой.
 
-![](./images/failover_list.png)
+![](images/failover_list.png)
 
-(admin_guide-failover_coordinator-healthcheck)=
 ## Проверка работы
 
 В TCM перейдите на вкладку **Stateboard**.
@@ -134,7 +127,6 @@ crud.insert_object('bands', {id = 2, band_name = 'Wax Tailor', year = 2001})
 crud.select('bands').rows
 ```
 
-(admin_guide-failover_coordinator-stop_example)=
 ## Остановка стенда
 
 Остановить стенд можно так:

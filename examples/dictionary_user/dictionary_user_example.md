@@ -1,4 +1,3 @@
-(user_guide-dictionary_user_example)=
 # Работа со словарём с ограниченными правами
 
 В этом руководстве показано, как работать со словарями через отдельного пользователя
@@ -6,19 +5,18 @@
 
 Содержание:
 
-- [](user_guide-dictionary_user_example-dictionary_user)
-- [](user_guide-dictionary_user_example-prereq)
-- [](user_guide-dictionary_user_example-start_example)
-- [](user_guide-dictionary_user_example-add_data)
-- [](user_guide-dictionary_user_example-read_data)
-- [](user_guide-dictionary_user_example-export_import)
-  - [](user_guide-dictionary_user_example-export)
-  - [](user_guide-dictionary_user_example-edit_outside_cluster)
-  - [](user_guide-dictionary_user_example-update_csv)
-  - [](user_guide-dictionary_user_example-import)
-- [](user_guide-dictionary_user_example-stop_example)
+- [Пользователь словарей](#пользователь-словарей)
+- [Пререквизиты](#пререквизиты)
+- [Запуск стенда и подключение к узлам](#запуск-стенда-и-подключение-к-узлам)
+- [Запись данных в словарь](#запись-данных-в-словарь)
+- [Чтение данных с другого узла](#чтение-данных-с-другого-узла)
+- [Выгрузка и загрузка словаря через утилиту tt CLI](#выгрузка-и-загрузка-словаря-через-утилиту-tt-cli)
+  - [Экспорт словаря](#экспорт-словаря)
+  - [Редактирование данных вне кластера](#редактирование-данных-вне-кластера)
+  - [Обогащение CSV-файла словаря](#обогащение-csv-файла-словаря)
+  - [Импорт обновлённых данных](#импорт-обновлённых-данных)
+- [Остановка стенда](#остановка-стенда)
 
-(user_guide-dictionary_user_example-dictionary_user)=
 ## Пользователь словарей
 
 Для выполнения операций со словарями не требуются широкие права доступа (super-права).
@@ -31,9 +29,9 @@
 
 Для корректной работы со словарями требуется назначить такому пользователю в конфигурации роль `dictionary_api_executor`.
 Роль `dictionary_api_executor` разрешает вызов методов API словаря.
-Привилегии на спейсы позволяют работать с данными словарей и 
+Привилегии на спейсы позволяют работать с данными словарей и
 использовать команды `tt export`, `tt import` и `tt connect`.
-Узнать больше: [](user_guide-dictionary_gs).
+Узнать больше: [Начало работы с модулем dictionary](https://www.tarantool.io/docs/tdb/ru/3_x/user_guide/dictionary/dictionary_gs).
 
 Пользователей словарей может быть несколько.
 В этом руководстве такой пользователь имеет название `dictionary_user`.
@@ -51,30 +49,25 @@ credentials:
           universe: true
 ```
 
-(user_guide-dictionary_user_example-prereq)=
 ## Пререквизиты
 
 Для выполнения примера требуются:
 
-- установленный [Docker-образ](install_docker-image) Tarantool DB;
+- установленный [Docker-образ](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install/install_docker) Tarantool DB;
 - приложение Docker Compose;
-- утилита [tt CLI](install-install_tt);
+- утилита [tt CLI](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install_tt);
 - исходные файлы примера `dictionary_user`.
 
-  ```{admonition} Примечание
-  :class: note
+>[!NOTE]
+> Есть два способа получить исходные файлы примера:
+>
+> * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
+>   Пример архива: `tarantooldb-documentation-3.1.1.tar.gz`.
+>   Пример `dictionary_user` расположен в таком архиве в директории `./doc/examples/dictionary_user/`.
+>
+> * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>   В архиве пример `dictionary_user` расположен в директории `examples/dictionary_user`.
 
-  Есть два способа получить исходные файлы примера:
-
-  * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
-    Пример архива: `tarantooldb-documentation-3.1.1.tar.gz`.
-    Пример `dictionary_user` расположен в таком архиве в директории `./doc/examples/dictionary_user/`.
-    
-  * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
-    В архиве пример `dictionary_user` расположен в директории `examples/dictionary_user`.
-  ```
-
-(user_guide-dictionary_user_example-start_example)=
 ## Запуск стенда и подключение к узлам
 
 Для успешного запуска должны быть свободны следующие порты:
@@ -86,7 +79,7 @@ credentials:
 Перейдите в папку с примером `dictionary_user`
 
 ```shell
-cd ./doc/examples/dictionary_user
+cd examples/dictionary_user
 ```
 
 Запустите стенд:
@@ -100,9 +93,9 @@ make start
   - 2 роутера;
   - 2 набора реплик по 3 хранилища;
 - кластера etcd из 3 узлов;
-- 1 узла [Tarantool Cluster Manager](getting_started-tcm) (TCM).
+- 1 узла [Tarantool Cluster Manager](https://www.tarantool.io/docs/tdb/ru/3_x/getting_started#getting_started-tcm) (TCM).
 
-После запуска должны работать все контейнеры, кроме [init_host](admin_guide-deploy_docker_compose-init_host). 
+После запуска должны работать все контейнеры, кроме [init_host](../up_with_docker_compose/deploy_docker_compose.md#контейнер-init_host).
 
 Также после запуска кластера становится доступен веб-интерфейс TCM.
 Для входа в TCM откройте в браузере адрес [http://localhost:8081](http://localhost:8081).
@@ -113,7 +106,6 @@ make start
 
 Все операции со словарями в примере ниже выполняются через пользователя `dictionary_user`.
 
-(user_guide-dictionary_user_example-add_data)=
 ## Запись данных в словарь
 
 Чтобы начать работу с базой данных через интерактивную консоль Tarantool, нужно подключиться к узлу кластера.
@@ -122,14 +114,14 @@ make start
 - **Terminal 1** — подключение к одному узлу кластера для записи данных;
 - **Terminal 2** — подключение к другому узлу для проверки данных.
 
-Для добавления новых элементов словаря подключитесь к кластеру в терминале (далее -- **Terminal 1**) через пользователя словарей:
+Для добавления новых элементов словаря подключитесь к кластеру в терминале (далее — **Terminal 1**) через пользователя словарей:
 
 ```shell
 tt connect dictionary_user:secret@localhost:3301
 ```
 
 В примере ниже задается словарь `categories`, который содержит категории денежных трат.
-Добавьте несколько элементов с соответствующими им ключами в словарь `categories` с помощью метода [dictionary_router_set()](reference_lua-dictionary-set):
+Добавьте несколько элементов с соответствующими им ключами в словарь `categories` с помощью метода [dictionary_router_set()](https://www.tarantool.io/docs/tdb/ru/3_x/reference/api_reference/dictionary#reference_lua-dictionary-set):
 
 ```lua
 box.schema.func.call('dictionary_router_set', 'categories', '1', 'Shops')
@@ -138,16 +130,15 @@ box.schema.func.call('dictionary_router_set', 'categories', '3', 'Transport')
 ```
 
 
-(user_guide-dictionary_user_example-read_data)=
 ## Чтение данных с другого узла
 
-Словари автоматически реплицируются между всеми узлами кластера. Чтобы проверить это, откройте вторую вкладку терминала (далее -- **Terminal 2**) и подключитесь к другому узлу кластера:
+Словари автоматически реплицируются между всеми узлами кластера. Чтобы проверить это, откройте вторую вкладку терминала (далее — **Terminal 2**) и подключитесь к другому узлу кластера:
 
 ```shell
 tt connect dictionary_user:secret@localhost:3302
 ```
 
-Проверьте записанные в словарь данные с помощью метода [dictionary_router_get()](reference_lua-dictionary-get):
+Проверьте записанные в словарь данные с помощью метода [dictionary_router_get()](https://www.tarantool.io/docs/tdb/ru/3_x/reference/api_reference/dictionary#reference_lua-dictionary-get):
 
 ```lua
 box.schema.func.call('dictionary_router_get', 'categories', '1')
@@ -157,7 +148,6 @@ box.schema.func.call('dictionary_router_get', 'categories', '3')
 
 Видно, что изменения словаря автоматически синхронизируются между всеми узлами кластера.
 
-(user_guide-dictionary_user_example-export_import)=
 ## Выгрузка и загрузка словаря через утилиту tt CLI
 
 Экспорт и импорт словарей можно использовать:
@@ -166,7 +156,6 @@ box.schema.func.call('dictionary_router_get', 'categories', '3')
 - при восстановлении словарей из резервной копии;
 - для массового редактирования данных вне кластера.
 
-(user_guide-dictionary_user_example-export)=
 ### Экспорт словаря
 
 Выполните экспорт системных спейсов словарей, используя **один** из способов ниже
@@ -182,7 +171,6 @@ box.schema.func.call('dictionary_router_get', 'categories', '3')
     dictionary_data:dictionary_data.csv --header
   ```
 
-(user_guide-dictionary_user_example-edit_outside_cluster)=
 ### Редактирование данных вне кластера
 
 Выгрузка словарей через `tt export` используется в тех случаях, когда требуется
@@ -190,21 +178,20 @@ box.schema.func.call('dictionary_router_get', 'categories', '3')
 
 Типовые сценарии:
 
-* **Массовое наполнение или правка словаря** -- при добавлении или изменении большого количества записей;
+* **Массовое наполнение или правка словаря** — при добавлении или изменении большого количества записей;
 
-* **Перенос словарей между окружениями** -- например, перенос из тестового окружения в staging или production без копирования прикладных данных;
+* **Перенос словарей между окружениями** — например, перенос из тестового окружения в staging или production без копирования прикладных данных;
 
-* **Восстановление словарей из резервной копии** -- в случае потери данных или необходимости отката содержимого словаря
+* **Восстановление словарей из резервной копии** — в случае потери данных или необходимости отката содержимого словаря
   к известному состоянию;
 
-* **Подготовка данных в изолированной среде** -- 
+* **Подготовка данных в изолированной среде** —
   если редактирование словаря должно происходить без доступа к кластеру
   (например, на локальной машине или в CI).
 
 Во всех этих сценариях словарь выгружается в виде CSV-файлов,
 редактируется вне кластера, а затем загружается обратно с помощью `tt import`.
 
-(user_guide-dictionary_user_example-update_csv)=
 ### Обогащение CSV-файла словаря
 
 После экспорта файл `dictionary_data.csv` можно дополнить новыми записями.
@@ -224,13 +211,11 @@ categories,7,Subscriptions,44444444-4444-4444-4444-444444444444,1766583269000000
 например добавить новые строки или изменить существующие значения.
 Этот шаг выполняется **вне Tarantool** и не требует доступа к кластеру.
 
-```{note}
-При редактировании CSV-файлов вручную **не рекомендуется** менять существующие
-значения `uuid` и `vclock`, если нет полного понимания последствий такого решения.
-```
+>[!NOTE]
+> При редактировании CSV-файлов вручную **не рекомендуется** менять существующие
+> значения `uuid` и `vclock`, если нет полного понимания последствий такого решения.
 
 
-(user_guide-dictionary_user_example-import)=
 ### Импорт обновлённых данных
 
 После редактирования файлов загрузите их обратно в кластер, используя **один** из способов ниже
@@ -263,7 +248,6 @@ box.schema.func.call('dictionary_router_get', 'categories', '7')
 
 Обновлённые значения доступны на всех узлах кластера.
 
-(user_guide-dictionary_user_example-stop_example)=
 ## Остановка стенда
 
 Чтобы остановить стенд, выполните в локальном терминале следующую команду:
