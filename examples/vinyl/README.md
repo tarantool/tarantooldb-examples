@@ -15,11 +15,12 @@
 - утилита [tt CLI](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install_tt);
 - исходные файлы примера `vinyl`.
 
-> [!NOTE]
+>[!NOTE]
 >  Есть два способа получить исходные файлы примера:
->  * Репозиторий [github.com/tarantool/tarantooldb-examples](https://github.com/tarantool/tarantooldb-examples/tree/release-3x/master).
+>  * Репозиторий [github.com/tarantool/tarantooldb-examples](../../).
 >    Пример `vinyl` расположен в директории `examples/vinyl`.
->  * Отдельный архив [vinyl.zip](https://download-directory.github.io/?url=https%3A%2F%2Fgithub.com%2Ftarantool%2Ftarantooldb-examples%2Ftree%2Frelease-3x%2Fmaster%2Fexamples%2Fvinyl&filename=vinyl), скачанный из этого репозитория.
+>  * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>    В архиве пример `vinyl` расположен в директории `examples/vinyl`.
 
 ## Запуск стенда
 
@@ -279,7 +280,7 @@ crud.delete('messages', { box.NULL, 1 })
 ...
 ```
 
-> [!NOTE]
+>[!NOTE]
 > Операция `delete` в vinyl **не возвращает** удалённый кортеж.
 
 ## Остановка стенда

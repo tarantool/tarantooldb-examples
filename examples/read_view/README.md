@@ -23,11 +23,12 @@
 * утилита [tt CLI](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install_tt);
 * исходные файлы примера `read_view`.
 
-> [!NOTE]
+>[!NOTE]
 >  Есть два способа получить исходные файлы примера:
->  * Репозиторий [github.com/tarantool/tarantooldb-examples](https://github.com/tarantool/tarantooldb-examples/tree/release-3x/master).
+>  * Репозиторий [github.com/tarantool/tarantooldb-examples](../../).
 >    Пример `read_view` расположен в директории `examples/read_view`.
->  * Отдельный архив [read_view.zip](https://download-directory.github.io/?url=https%3A%2F%2Fgithub.com%2Ftarantool%2Ftarantooldb-examples%2Ftree%2Frelease-3x%2Fmaster%2Fexamples%2Fread_view&filename=read_view), скачанный из этого репозитория.
+>  * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>    В архиве пример `read_view` расположен в директории `examples/read_view`.
 
 ## Используемые файлы
 
@@ -149,7 +150,7 @@ rv = crud.readview()
 полного сканирования.
 Чтобы избежать длинных выборок, можно ограничить количество результатов с помощью параметра `first`.
 
-> [!NOTE]
+>[!NOTE]
 > Если вы укажете [ключ шардирования](https://www.tarantool.io/docs/tdb/ru/3_x/admin_guide/sharding) (`bucket_id`), операция `select` будет выполнена на одном узле.
 > В противном случае произойдет Map-Reduce по всем узлам.
 
@@ -245,7 +246,7 @@ rv:select('customers', { { '==', 'full_name', 'William' } }, { first = 10 })
 ...
 ```
 
-> [!NOTE]
+>[!NOTE]
 > Если указать частичный ключ не для первого параметра, например ``{ '==', 'full_name', {nil, 'Griffin'}```, то будет
 > выполнено полное сканирование (Map-Reduce).
 

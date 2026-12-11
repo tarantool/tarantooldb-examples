@@ -3,7 +3,7 @@
 В этом руководстве показано, как развернуть кластер Tarantool DB без централизованной конфигурации с помощью
 Docker Compose. Если использовать этот способ, веб-интерфейс [Tarantool Cluster Manager](https://www.tarantool.io/docs/tdb/ru/3_x/getting_started#getting_started-tcm) будет недоступен.
 
-> [!NOTE]
+>[!NOTE]
 > Развертывание Tarantool DB через Docker-образ используется в ознакомительных целях и
 > рассчитано для использования в примерах документации и при тестировании.
 > Для целевого развертывания используйте [Ansible Tarantool Enterprise](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install/install_ate#install_guide-ate).
@@ -24,11 +24,12 @@ Docker Compose. Если использовать этот способ, веб-
 * приложение Docker Compose;
 * исходные файлы примера `up_without_etcd`.
 
-> [!NOTE]
+>[!NOTE]
 >  Есть два способа получить исходные файлы примера:
->  * Репозиторий [github.com/tarantool/tarantooldb-examples](https://github.com/tarantool/tarantooldb-examples/tree/release-3x/master).
+>  * Репозиторий [github.com/tarantool/tarantooldb-examples](../../).
 >    Пример `up_without_etcd` расположен в директории `examples/up_without_etcd`.
->  * Отдельный архив [up_without_etcd.zip](https://download-directory.github.io/?url=https%3A%2F%2Fgithub.com%2Ftarantool%2Ftarantooldb-examples%2Ftree%2Frelease-3x%2Fmaster%2Fexamples%2Fup_without_etcd&filename=up_without_etcd), скачанный из этого репозитория.
+>  * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>    В архиве пример `up_without_etcd` расположен в директории `examples/up_without_etcd`.
 
 ## Запуск стенда
 
