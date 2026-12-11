@@ -1,62 +1,55 @@
-(user_guide-dictionary_example)=
-
 # Запись и получение данных в словаре
 
 В этом руководстве показано, как записать в словарь данные, а затем получить запись из базы данных с обогащением из словаря.
 Для примера используется база данных с категориями денежных трат.
 
-```{admonition} Права доступа к кластеру и словарям
-:class: note
-
-В этом примере для подключения к кластеру и выполнения операций со словарями используется пользователь `admin` с ролью `super`. _Роль_ здесь -- это набор прав, которые могут быть предоставлены пользователю. Роль `super` дает полный набор административных прав.
-
-Если требуется ограничить права пользователя, работающего со словарем, можно задать для этого отдельного пользователя. Такой пользователь имеет доступ только к вызову методов API словарей, а также выгрузке и загрузке данных через утилиту tt ClI. Пример работы с таким пользователем описан в разделе [](user_guide-dictionary_user_example).
-```
+>[!NOTE]
+> **Права доступа к кластеру и словарям**
+>
+> В этом примере для подключения к кластеру и выполнения операций со словарями используется пользователь `admin` с ролью `super`. _Роль_ здесь — это набор прав, которые могут быть предоставлены пользователю. Роль `super` дает полный набор административных прав.
+>
+> Если требуется ограничить права пользователя, работающего со словарем, можно задать для этого отдельного пользователя. Такой пользователь имеет доступ только к вызову методов API словарей, а также выгрузке и загрузке данных через утилиту tt ClI. Пример работы с таким пользователем описан в разделе [Работа со словарём с ограниченными правами](https://www.tarantool.io/docs/tdb/ru/3_x/user_guide/dictionary/dictionary_user_example).
 
 Содержание:
 
-* [](user_guide-dictionary_example-prereq)
-* [](user_guide-dictionary_example-start_example)
-* [](user_guide-dictionary_example-write_data)
-* [](user_guide-dictionary_example-prepare_data)
-* [](user_guide-dictionary_example-read_data)
-* [](user_guide-dictionary_example-stop_example)
+* [Пререквизиты](#пререквизиты)
+* [Запуск стенда и подключение к узлу](#запуск-стенда-и-подключение-к-узлу)
+* [Запись данных в словарь](#запись-данных-в-словарь)
+* [Подготовка нормализованных данных](#подготовка-нормализованных-данных)
+* [Чтение данных с обогащением из словаря](#чтение-данных-с-обогащением-из-словаря)
+* [Остановка стенда](#остановка-стенда)
 
-(user_guide-dictionary_example-prereq)=
 ## Пререквизиты
 
 Для выполнения примера требуются:
 
-* установленный [Docker-образ](install_docker-image) Tarantool DB;
+* установленный [Docker-образ](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install/install_docker) Tarantool DB;
 * приложение Docker Compose;
-* утилита [tt CLI](install-install_tt);
+* утилита [tt CLI](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install_tt);
 * исходные файлы примера `dictionary`.
 
-  ```{admonition} Примечание
-  :class: note
+>[!NOTE]
+> Есть два способа получить исходные файлы примера:
+>
+> * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
+>   Пример архива: `tarantooldb-documentation-3.1.0.tar.gz`.
+>   Пример `dictionary` расположен в таком архиве в директории `./doc/examples/dictionary/`.
+>
+> * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>   В архиве пример `dictionary` расположен в директории `examples/dictionary`.
 
-  Есть два способа получить исходные файлы примера:
-
-  * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
-    Пример архива: `tarantooldb-documentation-3.0.0.tar.gz`.
-    Пример `dictionary` расположен в таком архиве в директории `./doc/examples/dictionary/`.
-    
-  * Отдельный архив [dictionary.tar.gz](https://tarantool.io/ru/tarantooldb/doc/latest/examples/dictionary/dictionary.tar.gz), скачанный c сайта Tarantool.
-  ```
-
-(user_guide-dictionary_example-start_example)=
-## Запуск стенда и подключение к узлу 
+## Запуск стенда и подключение к узлу
 
 Для успешного запуска должны быть свободны следующие порты:
 
 * 2379
-* 3301--3308
+* 3301–3308
 * 8081
 
 Перейдите в папку с примером `dictionary`:
 
 ```shell
-cd ./doc/examples/dictionary
+cd examples/dictionary
 ```
 
 Запустите стенд:
@@ -70,9 +63,9 @@ make start
   - 2 роутера;
   - 2 набора реплик по 3 хранилища;
 - кластера etcd из 3 узлов;
-- 1 узла [Tarantool Cluster Manager](getting_started-tcm) (TCM).
+- 1 узла [Tarantool Cluster Manager](https://www.tarantool.io/docs/tdb/ru/3_x/getting_started#getting_started-tcm) (TCM).
 
-После запуска должны работать все контейнеры, кроме [init_host](admin_guide-deploy_docker_compose-init_host). 
+После запуска должны работать все контейнеры, кроме [init_host](../up_with_docker_compose/deploy_docker_compose.md#контейнер-init_host).
 
 Также после запуска кластера становится доступен веб-интерфейс TCM.
 Для входа в TCM откройте в браузере адрес [http://localhost:8081](http://localhost:8081).
@@ -89,9 +82,8 @@ make start
 box.space
 ```
 
-Узнать больше о спейсе `dictionary_data` можно в разделе [](user_guide-dictionary_gs).
+Узнать больше о спейсе `dictionary_data` можно в разделе [Начало работы с модулем dictionary](https://www.tarantool.io/docs/tdb/ru/3_x/user_guide/dictionary/dictionary_gs).
 
-(user_guide-dictionary_example-write_data)=
 
 ## Запись данных в словарь
 
@@ -105,24 +97,20 @@ box.space
   tt connect admin:secret-cluster-cookie@localhost:3301
   ```
 
-Подключитесь к роутеру `router-msk`, используя **первый способ** -- через TCM. Для этого:
-	
+Подключитесь к роутеру `router-msk`, используя **первый способ** — через TCM. Для этого:
+
 1. Перейдите на вкладку **Stateboard**.
 2. Нажмите на набор реплик `router-msk`.
 3. Выберите узел `router-msk` и в открывшемся окне перейдите на вкладку **Terminal**.
- 
+
 В примере ниже задается словарь с названием `categories`, который содержит категории денежных трат.
-Для записи элементов с соответствующими им ключами в словарь используется метод [dictionary_router_set()](reference_lua-dictionary-set).
+Для записи элементов с соответствующими им ключами в словарь используется метод [dictionary_router_set()](https://www.tarantool.io/docs/tdb/ru/3_x/reference/api_reference/dictionary#reference_lua-dictionary-set).
 
-(user_guide-dictionary_example-write_data-note_start)=
-```{note}
-:class: note
+>[!NOTE]
+> Tarantool DB 3.x поддерживает как новый формат названий методов dictionary API (`dictionary_router_get()`), так и старый (`dictionary_router.get()`).
+> Методы, добавленные в версии Tarantool DB 2.x и выше, поддерживают оба формата названий.
 
-Tarantool DB 3.x поддерживает как новый формат названий методов dictionary API (`dictionary_router_get()`), так и старый (`dictionary_router.get()`).
-Методы, добавленные в версии Tarantool DB 2.x и выше, поддерживают оба формата названий.
-```
-
-Вызвать метод в новом формате через [tt CLI](install-install_tt) или в [TCM](getting_started-tcm) во вкладке **Terminal** (`TT Connect`)
+Вызвать метод в новом формате через [tt CLI](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install_tt) или в [TCM](https://www.tarantool.io/docs/tdb/ru/3_x/getting_started#getting_started-tcm) во вкладке **Terminal** (`TT Connect`)
 можно через `box.schema.func.call`, например:
 
 ```lua
@@ -134,9 +122,8 @@ box.schema.func.call('dictionary_router_set', 'categories', '1', 'Shops')
 ```lua
 dictionary_router.set('categories', '1', 'Shops')
 ```
-(user_guide-dictionary_example-write_data-note_end)=
 
-Во вкладке **Terminal** с помощью метода [dictionary_router_set()](reference_lua-dictionary-set) запишите несколько элементов (`Shops`, `Food delivery` и другие) с соответствующими им ключами в словарь:
+Во вкладке **Terminal** с помощью метода [dictionary_router_set()](https://www.tarantool.io/docs/tdb/ru/3_x/reference/api_reference/dictionary#reference_lua-dictionary-set) запишите несколько элементов (`Shops`, `Food delivery` и другие) с соответствующими им ключами в словарь:
 
 ```lua
 box.schema.func.call('dictionary_router_set', 'categories', '1', 'Shops')
@@ -146,17 +133,15 @@ box.schema.func.call('dictionary_router_set', 'categories', '4', 'Bills')
 box.schema.func.call('dictionary_router_set', 'categories', '5', 'Med')
 ```
 
-```{note}
-Ключ элемента в словаре может быть только строкой.
-```
+>[!NOTE]
+> Ключ элемента в словаре может быть только строкой.
 
-Чтобы проверить записанные в словарь данные, используйте метод [dictionary_router_get()](reference_lua-dictionary-get):
+Чтобы проверить записанные в словарь данные, используйте метод [dictionary_router_get()](https://www.tarantool.io/docs/tdb/ru/3_x/reference/api_reference/dictionary#reference_lua-dictionary-get):
 
 ```lua
 box.schema.func.call('dictionary_router_get', 'categories', '1')
 ```
 
-(user_guide-dictionary_example-prepare_data)=
 ## Подготовка нормализованных данных
 
 Чтобы записать нормализованные данные, выполните во вкладке **Terminal** следующий код:
@@ -181,7 +166,6 @@ crud.replace('money_moves', {10, box.NULL, 123, require('datetime').now(), '2', 
 crud.get('money_moves', 1)
 ```
 
-(user_guide-dictionary_example-read_data)=
 ## Чтение данных с обогащением из словаря
 
 Чтобы получить запись с добавленной информацией из словаря, выполните во вкладке **Terminal** следующую команду:
@@ -190,7 +174,6 @@ crud.get('money_moves', 1)
 box.schema.func.call('get_money_move', 1)
 ```
 
-(user_guide-dictionary_example-stop_example)=
 ## Остановка стенда
 
 Чтобы остановить стенд, выполните в локальном терминале следующую команду:

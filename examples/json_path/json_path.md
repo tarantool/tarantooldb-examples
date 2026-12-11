@@ -1,44 +1,39 @@
-(user_guide-json_path)=
 # JSON-пути
 
-В этом руководстве показано, как обновлять данные в спейсе через [JSON-пути](https://www.tarantool.io/ru/doc/latest/reference/reference_lua/json_paths/).
+В этом руководстве показано, как обновлять данные в спейсе через [JSON-пути](https://www.tarantool.io/en/doc/latest/reference/reference_lua/json_paths/).
 
 Содержание:
 
-* [](user_guide-json_path-prereq)
-* [](user_guide-json_path-start_example)
-* [](user_guide-json_path-files)
-* [](user_guide-json_path-work_with_data)
-* [](user_guide-json_path-stop_example)
+* [Пререквизиты](#пререквизиты)
+* [Запуск стенда](#запуск-стенда)
+* [Используемые файлы](#используемые-файлы)
+* [Работа с данными](#работа-с-данными)
+* [Остановка кластера](#остановка-кластера)
 
-(user_guide-json_path-prereq)=
 ## Пререквизиты
 
 Для выполнения примера требуются:
 
-* установленный [Docker-образ](install_docker-image) Tarantool DB;
+* установленный [Docker-образ](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install/install_docker) Tarantool DB;
 * приложение Docker Compose;
 * исходные файлы примера `json_path`.
 
-  ```{admonition} Примечание
-  :class: note
+>[!NOTE]
+> Есть два способа получить исходные файлы примера:
+>
+> * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
+>   Пример архива: `tarantooldb-documentation-3.1.0.tar.gz`.
+>   Пример `json_path` расположен в таком архиве в директории `./doc/examples/json_path/`.
+>
+> * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>   В архиве пример `json_path` расположен в директории `examples/json_path`.
 
-  Есть два способа получить исходные файлы примера:
-
-  * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
-    Пример архива: `tarantooldb-documentation-3.0.0.tar.gz`.
-    Пример `json_path` расположен в таком архиве в директории `./doc/examples/json_path/`.
-    
-  * Отдельный архив [json_path.tar.gz](https://tarantool.io/ru/tarantooldb/doc/latest/examples/json_path/json_path.tar.gz), скачанный c сайта Tarantool.
-  ```
-
-(user_guide-json_path-start_example)=
 ## Запуск стенда
 
 Перейдите в директорию примера `json_path`:
 
 ```shell
-cd ./doc/examples/json_path/
+cd examples/json_path/
 ```
 
 Запустите стенд:
@@ -51,10 +46,10 @@ make start
 
 - кластера Tarantool DB:
   - 1 роутер-хранилище;
-  - 1 [Tarantool Cluster Manager](getting_started-tcm) (TCM);
+  - 1 [Tarantool Cluster Manager](https://www.tarantool.io/docs/tdb/ru/3_x/getting_started#getting_started-tcm) (TCM);
 - кластера etcd из 3 узлов.
 
-После запуска должны работать все контейнеры, кроме [init_host](admin_guide-deploy_docker_compose-init_host).
+После запуска должны работать все контейнеры, кроме [init_host](../up_with_docker_compose/deploy_docker_compose.md#контейнер-init_host).
 
 Также после запуска кластера становится доступен веб-интерфейс TCM.
 Для входа в TCM откройте в браузере адрес [http://localhost:8081](http://localhost:8081).
@@ -67,33 +62,40 @@ make start
 Выберите в наборе реплик `router-storage-1` узел `router-storage-1` и в открывшемся окне перейдите на вкладку **Terminal**.
 Во вкладке **Terminal** проверьте наличие спейса `test`:
 
-```box.space```
+```lua
+box.space
+```
 
 Спейс `test` должен присутствовать в выводе, он создается при запуске кластера.
 
-(user_guide-json_path-files)=
 ## Используемые файлы
 
 В руководстве используются следующие файлы примера `json_path`:
 
-* `cluster/` -- директория c файлами для запуска кластера Tarantool DB:
-  * `config.yml` -- конфигурация и топология кластера;
-  * `docker-compose.yml` -- описание узлов кластера Tarantool DB;
-  * `migrations/scenario` -- директория, содержащая файлы с описанием [миграций](user_guide-migrations);
-* `tools/` -- директория с файлами для запуска кластера etcd и TCM:
-  * `docker-compose.yml` -- описание узлов кластера etcd;
-  * `tcm.yml` -- конфигурация для запуска [Tarantool Cluster Manager](https://www.tarantool.io/ru/doc/latest/tooling/tcm/).
+* `cluster/` — директория c файлами для запуска кластера Tarantool DB:
+  * `config.yml` — конфигурация и топология кластера;
+  * `docker-compose.yml` — описание узлов кластера Tarantool DB;
+  * `migrations/scenario` — директория, содержащая файлы с описанием [миграций](https://www.tarantool.io/docs/tdb/ru/3_x/user_guide/migrations);
+* `tools/` — директория с файлами для запуска кластера etcd и TCM:
+  * `docker-compose.yml` — описание узлов кластера etcd;
+  * `tcm.yml` — конфигурация для запуска [Tarantool Cluster Manager](https://www.tarantool.io/ru/doc/latest/tooling/tcm/).
 
-(user_guide-json_path-work_with_data)=
 ## Работа с данными
 
 В примере создан спейс `test` со следующим форматом:
 
-```{literalinclude} cluster/migrations/scenario/001_test.lua
-:start-at: local space_test
-:end-before: return true
-:language: lua
-:dedent:
+```lua
+local space_test = box.schema.space.create('test', {if_not_exists = true})
+space_test:format({
+    { name = 'id', type = 'integer' },
+    { name = 'bucket_id', type = 'unsigned' },
+    { name = 'users', type = 'map' },
+    { name = 'authors', type = 'array' },
+    { name = 'payload', type = 'string', is_nullable = true },
+})
+space_test:create_index('pk', { parts = {'id'}, if_not_exists = true})
+space_test:create_index('bucket_id', { parts = {'bucket_id'}, unique = false, if_not_exists = true})
+helpers.register_sharding_key('test', {'id'})
 ```
 
 Чтобы подключиться к роутеру, в веб-интерфейсе TCM перейдите на вкладку **Stateboard**.
@@ -184,7 +186,6 @@ s:select{}
 ...
 ```
 
-(user_guide-json_path-stop_example)=
 ## Остановка кластера
 
 Чтобы остановить кластер, выполните в локальном терминале следующую команду:

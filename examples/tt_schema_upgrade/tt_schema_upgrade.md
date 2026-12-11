@@ -1,37 +1,32 @@
-(upgrade_guide-schema-upgrade-tt)=
 # Обновление схемы через tt CLI
 
 В этом руководстве показано, как обновить cхему Tarantool DB с помощью утилиты tt CLI.
 
 
-(upgrade_guide-schema-upgrade-tt-prereq)=
 ## Пререквизиты
 
 Для выполнения примера требуются:
 
-* установленные [Docker-образы](install_docker-image) Tarantool DB, Prometheus и Grafana;
+* установленные [Docker-образы](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install/install_docker) Tarantool DB, Prometheus и Grafana;
 * приложение Docker Compose;
 * исходные файлы примера `tt_schema_upgrade`.
 
-  ```{admonition} Примечание
-  :class: note
+>[!NOTE]
+> Есть два способа получить исходные файлы примера:
+>
+> * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
+>   Пример архива: `tarantooldb-documentation-3.1.0.tar.gz`.
+>   Пример `tt_schema_upgrade` расположен в таком архиве в директории `./doc/examples/tt_schema_upgrade/`.
+>
+> * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>   В архиве пример `tt_schema_upgrade` расположен в директории `examples/tt_schema_upgrade`.
 
-  Есть два способа получить исходные файлы примера:
-
-  * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
-    Пример архива: `tarantooldb-documentation-3.0.0.tar.gz`.
-    Пример `tt_schema_upgrade` расположен в таком архиве в директории `./doc/examples/tt_schema_upgrade/`.
-    
-  * Отдельный архив [tt_schema_upgrade.tar.gz](https://tarantool.io/ru/tarantooldb/doc/latest/examples/tt_schema_upgrade/tt_schema_upgrade.tar.gz), скачанный c сайта Tarantool.
-  ```
-
-(upgrade_guide-schema-upgrade-tt-start_example)=
 ## Запуск стенда
 
 Перейдите в директорию примера `tt_schema_upgrade`:
 
 ```shell
-cd ./doc/examples/tt_schema_upgrade/
+cd examples/tt_schema_upgrade/
 ```
 
 Запустите кластер Tarantool DB:
@@ -45,10 +40,10 @@ make start
 - кластера Tarantool DB:
   - 2 роутера;
   - 2 набора реплик по 3 хранилища;
-  - 1 [Tarantool Cluster Manager](getting_started-tcm) (TCM);
+  - 1 [Tarantool Cluster Manager](https://www.tarantool.io/docs/tdb/ru/3_x/getting_started#getting_started-tcm) (TCM);
 - кластера etcd из 3 узлов.
 
-После запуска должны работать все контейнеры, кроме [init_host](admin_guide-deploy_docker_compose-init_host).
+После запуска должны работать все контейнеры, кроме [init_host](../up_with_docker_compose/deploy_docker_compose.md#контейнер-init_host).
 Также после запуска становится доступен веб-интерфейс TCM.
 
 Для входа в TCM откройте в браузере адрес [http://localhost:8081](http://localhost:8081).
@@ -60,9 +55,8 @@ make start
 В TCM откройте вкладку **Stateboard**.
 
 В кластере появится предупреждение о необходимости обновить схему БД:
-![](/install_and_upgrade/images/warning.png)
+![](images/warning.png)
 
-(upgrade_guide-schema-upgrade-tt-upgrade)=
 ## Обновление схемы
 
 Чтобы обновить схему через tt CLI, используйте команду `tt replicaset upgrade`.
@@ -98,7 +92,6 @@ tarantool-router-msk-1  | 2025-10-09 08:46:10.299 [1] main/180/tt_migrations.exe
 
 Проверить, что схема успешно обновлена, можно с помощью вызова `box.info.schema_version`. После обновления схемы значение `schema_version` увеличится.
 
-(upgrade_guide-schema-upgrade-tt-stop_example)=
 ## Остановка стенда
 
 Остановить стенд можно так:

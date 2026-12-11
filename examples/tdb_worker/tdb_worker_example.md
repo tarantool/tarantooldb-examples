@@ -1,69 +1,61 @@
-(admin_guide-tdb_worker)=
 # Использование узлов-обработчиков
 
 Доступно с версии 3.1.0.
 
 В этом руководстве показано, как разрабатывать приложения Go-обработчиков для работы с Tarantool DB с помощью библиотек из экосистемы Tarantool.
-*Обработчик* -- это программа на языке Go, которая:
+*Обработчик* — это программа на языке Go, которая:
 
 - использует библиотеки из экосистемы Tarantool для работы с кластером и централизованным хранилищем конфигурации;
-- хранит свою конфигурацию в централизованном хранилище конфигурации -- etcd или
-  хранилище на основе Tarantool (*Tarantool-based configuration storage*, далее -- TBCS).
+- хранит свою конфигурацию в централизованном хранилище конфигурации — etcd или
+  хранилище на основе Tarantool (*Tarantool-based configuration storage*, далее — TbCS).
 
 Использование обработчика позволяет:
 
 - вынести сложную логику по работе с данными отдельно от Tarantool;
 - предоставить удобные интерфейсы доступа к данным;
-- интегрировать экземпляры обработчика с кластером Tarantool DB -- например при развертывании через ATE и взаимодействии через веб-интерфейс TCM.
+- интегрировать экземпляры обработчика с кластером Tarantool DB — например при развертывании через ATE и взаимодействии через веб-интерфейс TCM.
 
-```{admonition} Примечание
-:class: note
-
-Запуск с помощью Docker Compose является вспомогательным и используется для тестирования и демонстрации
-в примерах документации. Для целевого развертывания используйте [инсталлятор Ansible Tarantool Enterprise](admin_guide-deploy_ate).
-```
+>[!NOTE]
+> Запуск с помощью Docker Compose является вспомогательным и используется для тестирования и демонстрации
+> в примерах документации. Для целевого развертывания используйте [инсталлятор Ansible Tarantool Enterprise](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install/install_ate#install_guide-ate).
 
 Содержание:
 
-* [](admin_guide-tdb_worker-prereq)
-* [](admin_guide-tdb_worker-start_example)
-* [](admin_guide-tdb_worker-files)
-* [](admin_guide-tdb_worker-build_worker)
-* [](admin_guide-tdb_worker-run_worker)
-* [](admin_guide-tdb_worker-cluster_interaction)
-* [](admin_guide-tdb_worker-monitoring)
-* [](admin_guide-tdb_worker-stop_example)
+* [Пререквизиты](#пререквизиты)
+* [Запуск стенда](#запуск-стенда)
+* [Используемые файлы](#используемые-файлы)
+* [Сборка обработчика](#сборка-обработчика)
+* [Запуск обработчика](#запуск-обработчика)
+* [Взаимодействие с кластером Tarantool DB](#взаимодействие-с-кластером-tarantool-db)
+* [Мониторинг состояния обработчика и интеграция с TCM](#мониторинг-состояния-обработчика-и-интеграция-с-tcm)
+* [Остановка стенда](#остановка-стенда)
 
-(admin_guide-tdb_worker-prereq)=
 ## Пререквизиты
 
 Для выполнения примера требуются:
 
-* установленные [Docker-образы](install_docker-image) Tarantool DB, Prometheus и Grafana;
+* установленные [Docker-образы](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install/install_docker) Tarantool DB, Prometheus и Grafana;
 * приложение Docker Compose;
 * утилита `etcdctl`;
 * компилятор Go;
 * исходные файлы примера `tdb_worker`.
 
-  ```{admonition} Примечание
-  :class: note
+>[!NOTE]
+> Есть два способа получить исходные файлы примера:
+>
+> * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
+>   Пример архива: `tarantooldb-documentation-3.1.0.tar.gz`.
+>   Пример `tdb_worker` расположен в таком архиве в директории `./doc/examples/tdb_worker/`.
+>
+> * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>   В архиве пример `tdb_worker` расположен в директории `examples/tdb_worker`.
 
-  Есть два способа получить исходные файлы примера:
-
-  * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
-    Пример архива: `tarantooldb-documentation-3.0.0.tar.gz`.
-    Пример `tdb_worker` расположен в таком архиве в директории `./doc/examples/tdb_worker/`.
-    
-  * Отдельный архив [tdb_worker.tar.gz](https://tarantool.io/ru/tarantooldb/doc/latest/examples/tdb_worker/tdb_worker.tar.gz), скачанный c сайта Tarantool.
-  ```
-
-(admin_guide-tdb_worker-start_example)=
 ## Запуск стенда
 
 Перейдите в директорию примера `tdb_worker`:
 
 ```shell
-cd ./doc/examples/tdb_worker/
+cd examples/tdb_worker/
 ```
 
 Запустите стенд:
@@ -76,8 +68,8 @@ make start
 
 - кластера Tarantool DB (2 роутера, 2 набора реплик по 3 хранилища);
 - кластера etcd из 3 узлов для хранения конфигурации;
-- 1 [Tarantool Cluster Manager](getting_started-tcm) (TCM);
-- средств мониторинга -- [Prometheus](https://prometheus.io/), [Grafana](https://grafana.com/).
+- 1 [Tarantool Cluster Manager](https://www.tarantool.io/docs/tdb/ru/3_x/getting_started#getting_started-tcm) (TCM);
+- средств мониторинга — [Prometheus](https://prometheus.io/), [Grafana](https://grafana.com/).
 
 После запуска становится доступен веб-интерфейс TCM.
 Для входа в TCM откройте в браузере адрес [http://localhost:8081](http://localhost:8081).
@@ -86,7 +78,6 @@ make start
 - **Username**: `admin`
 - **Password**: `secret`
 
-(admin_guide-tdb_worker-files)=
 ## Используемые файлы
 
 В руководстве используются следующие файлы примера `tdb_worker`:
@@ -98,7 +89,6 @@ make start
 * `http-server-1-config.yml` — конфигурация первого обработчика;
 * `http-server-2-config.yml` — конфигурация второго обработчика.
 
-(admin_guide-tdb_worker-build_worker)=
 ## Сборка обработчика
 
 Исходный код обработчика хранится в файле `main.go` в примере `tdb_worker`.
@@ -138,7 +128,7 @@ config: # произвольная конфигурация обработчик
 ```
 
 
-Описание конфигурации приведено в соответствующем разделе [справочника](configuration_reference-worker).
+Описание конфигурации приведено в соответствующем разделе [справочника](https://www.tarantool.io/docs/tdb/ru/3_x/reference/configuration_worker).
 
 У каждого обработчика конфигурация хранится по отдельному ключу:
 
@@ -153,9 +143,8 @@ config: # произвольная конфигурация обработчик
 2. В выпадающем меню выберите пункт **Edit** и перейдите на вкладку настроек **Config storage connection**, нажав кнопку **Next**.
 3. На вкладке **Config storage connection** введите название префикса в поле **Workers prefix**.
 
-![Добавление префикса обработчиков в TCM](./images/edit_cluster.png)
+![Добавление префикса обработчиков в TCM](images/edit_cluster.png)
 
-(admin_guide-tdb_worker-run_worker)=
 ## Запуск обработчика
 
 Для старта узла-обработчика обязательны следующие переменные окружения:
@@ -172,24 +161,24 @@ config: # произвольная конфигурация обработчик
 
 Также можно указать опции SSL-подключения:
 
-- `TDB_WORKER_CONFIG_ETCD_SSL_VERIFY_PEER` -- наличие проверки peer-сертификата etcd. Тип: `boolean`.  Значение по умолчанию: `false`;
-- `TDB_WORKER_CONFIG_ETCD_SSL_VERIFY_HOST` -- наличие проверки master-сертификата etcd. Тип: `boolean`.  Значение по умолчанию: `false`;
-- `TDB_WORKER_CONFIG_ETCD_SSL_CA_PATH` -- путь к доверенному CA-сертификату, используемому для установки соединения с etcd. Тип: `string`;
-- `TDB_WORKER_CONFIG_ETCD_SSL_CERT` -- путь к клиентскому SSL-сертификату, используемому для установки соединения с etcd. Тип: `string`;
-- `TDB_WORKER_CONFIG_ETCD_SSL_KEY` -- путь к клиентскому SSL-ключу, используемому для установки соединения с etcd. Тип: `string`.
+- `TDB_WORKER_CONFIG_ETCD_SSL_VERIFY_PEER` — наличие проверки peer-сертификата etcd. Тип: `boolean`.  Значение по умолчанию: `false`;
+- `TDB_WORKER_CONFIG_ETCD_SSL_VERIFY_HOST` — наличие проверки master-сертификата etcd. Тип: `boolean`.  Значение по умолчанию: `false`;
+- `TDB_WORKER_CONFIG_ETCD_SSL_CA_PATH` — путь к доверенному CA-сертификату, используемому для установки соединения с etcd. Тип: `string`;
+- `TDB_WORKER_CONFIG_ETCD_SSL_CERT` — путь к клиентскому SSL-сертификату, используемому для установки соединения с etcd. Тип: `string`;
+- `TDB_WORKER_CONFIG_ETCD_SSL_KEY` — путь к клиентскому SSL-ключу, используемому для установки соединения с etcd. Тип: `string`.
 
-Для TBCS используются схожие параметры, но с другим префиксом.
+Для TbCS используются схожие параметры, но с другим префиксом.
 - `TDB_WORKER_CONFIG_STORAGE_PREFIX`
 - `TDB_WORKER_CONFIG_STORAGE_ENDPOINTS`
 
 Узнать больше про настройку [etcd](https://www.tarantool.io/en/doc/latest/reference/configuration/configuration_reference/#config-etcd) и [TBCS](https://www.tarantool.io/en/doc/latest/reference/configuration/configuration_reference/#config-storage) можно в документации платформы Tarantool.
 
 Если зайти в TCM по адресу [http://localhost:8081](http://localhost:8081), на вкладке **Stateboard** вы увидите секцию с обработчиками:
-![Неактивные узлы обработчиков в TCM](./images/workers_gray.png)
+![Неактивные узлы обработчиков в TCM](images/workers_gray.png)
 Сейчас эти узлы отключены, поэтому они подсвечены серым цветом.
 Если нажать на такой узел, в открывшемся окне  будет видно, что узел имеет статус `no-connection`:
 
-![Обработчик со статусом no-connection](./images/workers_empty.png)
+![Обработчик со статусом no-connection](images/workers_empty.png)
 
 
 Запустите узлы-обработчики:
@@ -217,7 +206,7 @@ worker-2-1  | 2026-01-29T11:36:39Z INFO /home/user/tarantooldb/doc/examples/tdb_
 
 В TCM обработчики будут отображаться так:
 
-![Группа узлов-обработчиков в TCM](./images/workers_green.png)
+![Группа узлов-обработчиков в TCM](images/workers_green.png)
 
 Обработчик запускает два простых HTTP‑сервера:
 - сервер для доступа к спейсу `bands`;
@@ -243,7 +232,6 @@ curl http://127.0.0.1:10000/api/bands/2
 {"id":2,"band_name":"name-2","year":2025}
 ```
 
-(admin_guide-tdb_worker-cluster_interaction)=
 ## Взаимодействие с кластером Tarantool DB
 
 Обработчик использует библиотеку `go‑discovery`, которая позволяет реагировать на изменения конфигурации кластера и динамически обновлять группу соединений.
@@ -336,36 +324,33 @@ curl http://127.0.0.1:10000/api/bands/2
 
 Возможность реагировать на изменения конфигурации и переконфигурировать группу соединений значительно повышает гибкость обработчика.
 
-Также обратите внимание на библиотеку [go-tlog](https://github.com/tarantool/go-tlog) -- это обертка пакета `slog`, которая позволяет обработчику писать логи в том же формате, что и Tarantool. Такой подход полезен для анализа логов.
+Также обратите внимание на библиотеку [go-tlog](https://github.com/tarantool/go-tlog) — это обертка пакета `slog`, которая позволяет обработчику писать логи в том же формате, что и Tarantool. Такой подход полезен для анализа логов.
 
-(admin_guide-tdb_worker-monitoring)=
 ## Мониторинг состояния обработчика и интеграция с TCM
 
 Обработчик предоставляет три адреса обработчика запроса (*endpoints*) для отслеживания своего состояния и интеграции с TCM:
 
-- [/healthcheck](admin_guide-tdb_worker-healthcheck) -- проверка работоспособности узла обработчика;
-- [/metrics](admin_guide-tdb_worker-metrics) -- метрики экземпляра обработчик;
-- [/info](admin_guide-tdb_worker-info) -- общая информация об обработчике.
+- [/healthcheck](#проверка-работоспособности-обработчика) — проверка работоспособности узла обработчика;
+- [/metrics](#метрики) — метрики экземпляра обработчик;
+- [/info](#информация-об-обработчике) — общая информация об обработчике.
 
 Задавать эти адреса обработчика запроса необязательно, но они позволяют TCM взаимодействовать с узлами-обработчиками.
 Хранение конфигурации в централизованном хранилище конфигурации, формат конфигурации и указание таких адресов обработчика запроса позволяют успешно интегрировать экземпляры обработчиков в поставку вместе с Tarantool DB.
 
-(admin_guide-tdb_worker-healthcheck)=
 ### Проверка работоспособности обработчика
 
 Запрос возвращает в ответе один из следующих HTTP-статусов:
 
-- `200` с телом ответа `{"status":"alive"}` -- узел обработчика здоров, все проверки завершены успешно;
-- `500` с телом ответа `{"status":"dead", "details":{"error": "error_message"}}` -- обработчик недоступен, описание проблем приведено в поле `details`. Пример ответа: `{"status":"dead", "details":{"tdb_unreachable":"failed to connect to host.private:3301"}}`;
-- `520` с телом ответа `{"status":"degraded", "details":{"error": "error_message"}}` -- в работе обработчика возникли проблемы, их описание приведено в поле `details`. Пример ответа: `{"status":"degraded", "details":{"memory":"memory limit reached"}}`.
+- `200` с телом ответа `{"status":"alive"}` — узел обработчика здоров, все проверки завершены успешно;
+- `500` с телом ответа `{"status":"dead", "details":{"error": "error_message"}}` — обработчик недоступен, описание проблем приведено в поле `details`. Пример ответа: `{"status":"dead", "details":{"tdb_unreachable":"failed to connect to host.private:3301"}}`;
+- `520` с телом ответа `{"status":"degraded", "details":{"error": "error_message"}}` — в работе обработчика возникли проблемы, их описание приведено в поле `details`. Пример ответа: `{"status":"degraded", "details":{"memory":"memory limit reached"}}`.
 
 Значение в ответе определяет, каким цветом подсвечен узел обработчика в TCM:
 
-* `alive` -- зелёный;
-* `dead` -- красный;
-* `degraded` -- жёлтый.
+* `alive` — зелёный;
+* `dead` — красный;
+* `degraded` — жёлтый.
 
-(admin_guide-tdb_worker-metrics)=
 ### Метрики
 
 Адрес обработчика запроса `/metrics` отдаёт метрики в формате Prometheus:
@@ -375,13 +360,12 @@ curl http://127.0.0.1:9080/metrics | head -n 5
 curl http://127.0.0.1:9081/metrics | head -n 5
 ```
 
-Чтобы просмотреть метрики узла-обработчика в TCM, перейдите на вкладку **Stateboard**, нажмите на соответствующий узел, и в открывшемся окне перейдите на вкладку **Metrics**: 
+Чтобы просмотреть метрики узла-обработчика в TCM, перейдите на вкладку **Stateboard**, нажмите на соответствующий узел, и в открывшемся окне перейдите на вкладку **Metrics**:
 
-![Метрики узла-обработчика в TCM](./images/worker_metrics.png)
+![Метрики узла-обработчика в TCM](images/worker_metrics.png)
 
-Подробная информация о мониторинге в Tarantool DB и поддерживаемых метриках приведена в разделе [](admin_guide-monitoring).
+Подробная информация о мониторинге в Tarantool DB и поддерживаемых метриках приведена в разделе [Мониторинг в Tarantool DB](https://www.tarantool.io/docs/tdb/ru/3_x/admin_guide/monitoring).
 
-(admin_guide-tdb_worker-info)=
 ### Информация об обработчике
 
 Адрес обработчика запроса `/info` предоставляет общую информацию об экземпляре обработчика:
@@ -404,12 +388,11 @@ curl http://127.0.0.1:9080/info
 }
 ```
 
-Чтобы просмотреть информацию об обработчике в TCM, перейдите на вкладку **Stateboard** и нажмите на соответствующий узел. Откроется окно **Details**: 
+Чтобы просмотреть информацию об обработчике в TCM, перейдите на вкладку **Stateboard** и нажмите на соответствующий узел. Откроется окно **Details**:
 
-![Информация об обработчике в TCM](./images/worker_info.png)
+![Информация об обработчике в TCM](images/worker_info.png)
 
 
-(admin_guide-tdb_worker-stop_example)=
 ## Остановка стенда
 
 Для остановки стенда выполните в локальном терминале команды ниже:

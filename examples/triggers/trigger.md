@@ -1,4 +1,3 @@
-(user_guide-triggers_example)=
 # Триггеры
 
 В этом руководстве показано, как настроить [конфигурацию мастер-мастер](https://www.tarantool.io/ru/doc/latest/platform/replication/repl_architecture/#replication-roles-master-and-replica), а также установить персистентный триггер для
@@ -8,36 +7,32 @@
 
 Содержание:
 
-* [](user_guide-triggers_example-prereq)
-* [](user_guide-triggers_example-start_example)
-* [](user_guide-triggers_example-multimaster)
-* [](user_guide-triggers_example-replication_conflict_in_multimaster)
-* [](user_guide-triggers_example-replication_conflict_resolver)
-* [](user_guide-triggers_example-stop_example)
+* [Пререквизиты](#пререквизиты)
+* [Запуск стенда и подключение к узлам](#запуск-стенда-и-подключение-к-узлам)
+* [Конфигурация мастер-мастер](#конфигурация-мастер-мастер)
+* [Конфликт репликации мастер-мастер](#конфликт-репликации-мастер-мастер)
+* [Реализация механизма разрешения конфликта репликации](#реализация-механизма-разрешения-конфликта-репликации)
+* [Остановка стенда](#остановка-стенда)
 
-(user_guide-triggers_example-prereq)=
 ## Пререквизиты
 
 Для выполнения примера требуются:
 
-* установленный [Docker-образ](install_docker-image) Tarantool DB;
+* установленный [Docker-образ](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install/install_docker) Tarantool DB;
 * приложение Docker Compose;
 * исходные файлы примера `triggers`.
 
-  ```{admonition} Примечание
-  :class: note
+>[!NOTE]
+> Есть два способа получить исходные файлы примера:
+>
+> * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
+>   Пример архива: `tarantooldb-documentation-3.1.0.tar.gz`.
+>   Пример `triggers` расположен в таком архиве в директории `./doc/examples/triggers/`.
+>
+> * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>   В архиве пример `triggers` расположен в директории `examples/triggers`.
 
-  Есть два способа получить исходные файлы примера:
-
-  * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
-    Пример архива: `tarantooldb-documentation-3.0.0.tar.gz`.
-    Пример `triggers` расположен в таком архиве в директории `./doc/examples/triggers/`.
-    
-  * Отдельный архив [triggers.tar.gz](https://tarantool.io/ru/tarantooldb/doc/latest/examples/triggers/triggers.tar.gz), скачанный c сайта Tarantool.
-  ```
-
-(user_guide-triggers_example-start_example)=
-## Запуск стенда и подключение к узлам 
+## Запуск стенда и подключение к узлам
 
 Для успешного запуска должны быть свободны следующие порты:
 
@@ -49,7 +44,7 @@
 Перейдите в папку с примером `triggers`:
 
 ```shell
-cd ./doc/examples/triggers
+cd examples/triggers
 ```
 
 Запустите стенд:
@@ -61,9 +56,9 @@ make start
 Команда развернет следующий стенд:
 - кластер Tarantool DB, который состоит из одного набора реплик с двумя мастер-узлами;
 - кластер etcd из 3 узлов;
-- 1 узел [Tarantool Cluster Manager](getting_started-tcm) (TCM).
+- 1 узел [Tarantool Cluster Manager](https://www.tarantool.io/docs/tdb/ru/3_x/getting_started#getting_started-tcm) (TCM).
 
-После запуска должны работать все контейнеры, кроме [init_host](admin_guide-deploy_docker_compose-init_host). 
+После запуска должны работать все контейнеры, кроме [init_host](../up_with_docker_compose/deploy_docker_compose.md#контейнер-init_host).
 
 Также после запуска кластера становится доступен веб-интерфейс TCM.
 Для входа в TCM откройте в браузере адрес [http://localhost:8081](http://localhost:8081).
@@ -72,11 +67,10 @@ make start
 - **Username**: `admin`
 - **Password**: `secret`
 
-(user_guide-triggers_example-multimaster)=
 ## Конфигурация мастер-мастер
 
 Обратите внимание, что в TCM на вкладке **Stateboard** в наборе реплик два мастера:
-![](./images/multimaster.png)
+![](images/multimaster.png)
 
 Выберите экземпляр кластера **storage-1-msk**. В открывшемся окне выберите
 вкладку **Terminal**.
@@ -125,17 +119,16 @@ box.space.my_space:fselect()
 ...
 ```
 
-(user_guide-triggers_example-replication_conflict_in_multimaster)=
 ## Конфликт репликации мастер-мастер
 
-Если набор реплик работает в режиме мастер-мастер, одновременная 
-запись по одному и тому же первичному ключу с разных экземпляров кластера 
+Если набор реплик работает в режиме мастер-мастер, одновременная
+запись по одному и тому же первичному ключу с разных экземпляров кластера
 приводит к конфликту репликации: в наборе реплик у записи с этим первичным ключом возникают две версии текущего значения.
-Длительность окна, в течение которого запись в два узла считается одновременной, определяется скоростью репликации между этими узлами и 
-зависит от сетевых задержек. В общем случае речь идёт о нескольких 
+Длительность окна, в течение которого запись в два узла считается одновременной, определяется скоростью репликации между этими узлами и
+зависит от сетевых задержек. В общем случае речь идёт о нескольких
 миллисекундах.
 
-![](./images/replication_conflict_1.png)
+![](images/replication_conflict_1.png)
 
 Рекомендуется использовать одно из решений ниже:
 * использовать коммутативные операции;
@@ -206,11 +199,10 @@ box.space.my_space:fselect()
 Видно, что данные не согласованы, и каждый экземпляр кластера имеет
 свою версию данных.
 
-(user_guide-triggers_example-replication_conflict_resolver)=
 ## Реализация механизма разрешения конфликта репликации
 
-Строгого критерия, однозначно определяющего порядок, в 
-котором были сделаны записи в кластер, не существует. Это означает, что критерий нужно выбирать персонально для каждого 
+Строгого критерия, однозначно определяющего порядок, в
+котором были сделаны записи в кластер, не существует. Это означает, что критерий нужно выбирать персонально для каждого
 приложения. Виды критериев:
 - временные метки. Временные метки имеют свои недостатки, в том числе разность времени между серверами и високосные секунды;
 - критерии, характерные для данных конкретного спейса.
@@ -220,16 +212,16 @@ box.space.my_space:fselect()
 
 Откройте веб-интерфейс TCM в третьей вкладке браузера. Далее:
 1. В левом меню выберите вкладку **Migrations**.
-2. Нажмите `+`, чтобы добавить новую миграцию. 
+2. Нажмите `+`, чтобы добавить новую миграцию.
 3. Добавьте новую миграцию с названием `002_test.lua`.
 
-   ![](./images/migrations.png)
+   ![](images/migrations.png)
 
 4. Скопируйте в поле ввода код миграции `002_test.lua`:
 
     ```lua
     local function apply()
-        -- Описана логика работы триггера 
+        -- Описана логика работы триггера
         local body = [[
             function (old_tuple, new_tuple, space_name, operation_name)
                 if old_tuple and new_tuple then
@@ -240,20 +232,20 @@ box.space.my_space:fselect()
                 else
                     return new_tuple
                 end
-    
+
                 return old_tuple
             end
         ]]
-        
+
         -- Объявлен персистентный триггер
         box.schema.func.create('example.replicated_trigger', {
             body = body,
             trigger = 'box.space.my_space.before_replace'
         })
-    
+
         return true
     end
-    
+
     -- Стандартный блок возврата для модулей миграции
     return {
         apply = {
@@ -276,7 +268,6 @@ box.schema.func.create('example.replicated_trigger', {
 })
 ```
 
-(user_guide-triggers_example-check_trigger)=
 ## Проверка работы триггера
 
 Чтобы снова нарушить репликацию, выполните следующие команды
@@ -321,7 +312,6 @@ box.space.my_space:fselect()
 ...
 ```
 
-(user_guide-triggers_example-stop_example)=
 ## Остановка стенда
 
 Для остановки стенда в терминале ОС выполните следующую команду:

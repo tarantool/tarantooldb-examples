@@ -2,7 +2,7 @@
 
 В примере операции выполняются напрямую с конкретным экземпляром.
 Такой подход может увеличить производительность, но требует дополнительной
-экспертизы -- понимания внутреннего устройства кластера Tarantool DB и принципа его работы.
+экспертизы — понимания внутреннего устройства кластера Tarantool DB и принципа его работы.
 
 В этом примере показано, как выполнять операции напрямую с конкретным экземпляром:
 приложение записывает по одному кортежу напрямую в спейс, а также выполняет чтение данных.
@@ -11,45 +11,41 @@
 
 Содержание:
 
-* [](user_guide-go_directly-prereq)
-* [](user_guide-go_directly-start_example)
-* [](user_guide-go_directly-run_application)
-* [](user_guide-go_directly-stop_example)
+* [Пререквизиты](#пререквизиты)
+* [Запуск стенда](#запуск-стенда)
+* [Запуск приложения](#запуск-приложения)
+* [Остановка стенда](#остановка-стенда)
 
-(user_guide-go_directly-prereq)=
 ## Пререквизиты
 
 Для выполнения примера требуются:
 
-* установленный [Docker-образ](install_docker-image) Tarantool DB;
+* установленный [Docker-образ](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install/install_docker) Tarantool DB;
 * приложение Docker Compose;
 * исходные файлы примера `go_directly`.
 
-  ```{admonition} Примечание
-  :class: note
+>[!NOTE]
+> Есть два способа получить исходные файлы примера:
+>
+> * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
+>   Пример архива: `tarantooldb-documentation-3.1.0.tar.gz`.
+>   Пример `go_directly` расположен в таком архиве в директории `./doc/examples/go_directly/`.
+>
+> * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>   В архиве пример `go_directly` расположен в директории `examples/go_directly`.
 
-  Есть два способа получить исходные файлы примера:
-
-  * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
-    Пример архива: `tarantooldb-documentation-3.0.0.tar.gz`.
-    Пример `go_directly` расположен в таком архиве в директории `./doc/examples/go_directly/`.
-    
-  * Отдельный архив [go_directly.tar.gz](https://tarantool.io/ru/tarantooldb/doc/latest/examples/go_directly/go_directly.tar.gz), скачанный c сайта Tarantool.
-  ```
-
-(user_guide-go_directly-start_example)=
 ## Запуск стенда
 
 Для успешного запуска должны быть свободны следующие порты:
 
 * 2379
-* 3301--3303
+* 3301–3303
 * 8081
 
 Перейдите в директорию `go_directly/tt`:
 
 ```shell
-cd ./doc/examples/go_directly/tt
+cd examples/go_directly/tt
 ```
 
 Стенд состоит из:
@@ -57,7 +53,7 @@ cd ./doc/examples/go_directly/tt
   - 2 роутера;
   - 2 набора реплик по 3 хранилища;
 - кластера etcd из 3 узлов;
-- 1 [Tarantool Cluster Manager](getting_started-tcm) (TCM);
+- 1 [Tarantool Cluster Manager](https://www.tarantool.io/docs/tdb/ru/3_x/getting_started#getting_started-tcm) (TCM);
 - клиентского приложения, подающего нагрузку.
 
 Запустите всё, кроме клиентского приложения, следующей командой:
@@ -66,7 +62,7 @@ cd ./doc/examples/go_directly/tt
 make start
 ```
 
-После запуска должны работать все контейнеры, кроме [init_host](admin_guide-deploy_docker_compose-init_host).
+После запуска должны работать все контейнеры, кроме [init_host](../up_with_docker_compose/deploy_docker_compose.md#контейнер-init_host).
 
 Также после запуска кластера становится доступен веб-интерфейс TCM.
 Для входа в TCM откройте в браузере адрес [http://localhost:8081](http://localhost:8081).
@@ -77,7 +73,7 @@ make start
 
 В TCM откройте вкладку **Stateboard**. После применения настроек кластер будет выглядеть так:
 
-![](./images/tcm-stateboard.png)
+![](images/tcm-stateboard.png)
 
 Нажмите на набор реплик `storage-1`, чтобы просмотреть экземпляры в нем. Обратите внимание, что все экземпляры
 кластера в этом наборе реплик являются лидерами. Это означает, что набор реплик работает
@@ -92,14 +88,13 @@ box.space
 
 Спейс `test` должен присутствовать в выводе, он создается при запуске кластера.
 
-(user_guide-go_directly-run_application)=
 ## Запуск приложения
 
 Откройте вторую вкладку терминала.
 В этой вкладке перейдите в директорию `go_directly/go`:
 
 ```shell
-cd ./doc/examples/go_directly/go
+cd examples/go_directly/go
 ```
 
 Запустите Go-приложение:
@@ -110,7 +105,7 @@ go run -tags go_tarantool_ssl_disable main.go
 
 Здесь:
 
-* `go_tarantool_ssl_disable` -- опция, отключающая поддержку TLS.
+* `go_tarantool_ssl_disable` — опция, отключающая поддержку TLS.
   Так как для поддержки TLS требуется установленный OpenSSL 3.x, для простоты в примере поддержка TLS отключена.
 
 Вывод после окончания работы приложения выглядит так:
@@ -123,7 +118,7 @@ Tuples [{{} 1 77 WjishcEWgbUGSerPYtkmAhtSrRYXmyYaXDyScIFcRCpFwIMYpGZwrZbYRSBUdPA
 Проверьте, что в спейсе `test` появились данные.
 Для этого в веб-интерфейсе TCM в окне выбранного узла нажмите на кнопку
 вызова меню **...** (**Actions**):
-![](./images/gui_btn_actions.png)
+![](images/gui_btn_actions.png)
 
 В выпадающем меню выберите пункт **Explorer**. Здесь приведены список спейсов всех типов,
 которые есть на данном экземпляре кластера, включая нешардированные спейсы.
@@ -133,7 +128,6 @@ Tuples [{{} 1 77 WjishcEWgbUGSerPYtkmAhtSrRYXmyYaXDyScIFcRCpFwIMYpGZwrZbYRSBUdPA
 Проверьте этот спейс на других узлах и убедитесь, что репликация работает
 исправно.
 
-(user_guide-go_directly-stop_example)=
 ## Остановка стенда
 
 Для остановки стенда:
@@ -143,6 +137,6 @@ Tuples [{{} 1 77 WjishcEWgbUGSerPYtkmAhtSrRYXmyYaXDyScIFcRCpFwIMYpGZwrZbYRSBUdPA
     ```shell
     make stop
     ```
-  
+
 * Во втором терминале выполните команду `Ctrl + Z`.
 

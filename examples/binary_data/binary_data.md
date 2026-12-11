@@ -1,57 +1,52 @@
-(user_guide-binary_data_example)=
 # Запись и получение бинарных данных
 
-В этом руководстве показано, как записать бинарные данные в [шардированный спейс](admin_guide-sharding) с помощью модуля CRUD, а затем прочитать записанные файлы.
+В этом руководстве показано, как записать бинарные данные в [шардированный спейс](https://www.tarantool.io/docs/tdb/ru/3_x/admin_guide/sharding) с помощью модуля CRUD, а затем прочитать записанные файлы.
 
 Для хранения бинарных данных используйте тип [string](https://www.tarantool.io/ru/doc/latest/platform/ddl_dml/value_store/#index-box-string) или [varbinary](https://www.tarantool.io/ru/doc/latest/platform/ddl_dml/value_store/#bin). 
 Эти типы имеют одинаковые представления в виде байтов, различается только заголовок MsgPack. 
 При использовании сериализации типы `string` и `varbinary` позволяют определить, в каком формате сериализовать данные при отдаче клиенту.
-Самый эффективный способ передачи данных клиенту -- передать значение через коннектор без конвертации.
+Самый эффективный способ передачи данных клиенту — передать значение через коннектор без конвертации.
 
 Содержание:
 
-* [](user_guide-binary_data_example-prereq)
-* [](user_guide-binary_data_example-start_example)
-* [](user_guide-binary_data_example-write_data)
-* [](user_guide-binary_data_example-read_data)
-* [](user_guide-binary_data_example-about_size)
-* [](user_guide-binary_data_example-stop_example)
+* [Пререквизиты](#пререквизиты)
+* [Запуск стенда и подключение к узлу](#запуск-стенда-и-подключение-к-узлу)
+* [Запись бинарных данных](#запись-бинарных-данных)
+* [Чтение бинарных данных](#чтение-бинарных-данных)
+* [Размер бинарных данных](#размер-бинарных-данных)
+* [Остановка стенда](#остановка-стенда)
 
-(user_guide-binary_data_example-prereq)=
 ## Пререквизиты
 
 Для выполнения примера требуются:
 
-* установленный [Docker-образ](install_docker-image) Tarantool DB;
+* установленный [Docker-образ](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install/install_docker) Tarantool DB;
 * приложение Docker Compose;
 * Go;
 * исходные файлы примера `binary_data`.
 
-  ```{admonition} Примечание
-  :class: note
+>[!NOTE]
+> Есть два способа получить исходные файлы примера:
+>
+> * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
+>   Пример архива: `tarantooldb-documentation-3.1.0.tar.gz`.
+>   Пример `binary_data` расположен в таком архиве в директории `./doc/examples/binary_data/`.
+>
+> * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>   В архиве пример `binary_data` расположен в директории `examples/binary_data`.
 
-  Есть два способа получить исходные файлы примера:
-
-  * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
-    Пример архива: `tarantooldb-documentation-3.0.0.tar.gz`.
-    Пример `binary_data` расположен в таком архиве в директории `./doc/examples/binary_data/`.
-    
-  * Отдельный архив [binary_data.tar.gz](https://tarantool.io/ru/tarantooldb/doc/latest/examples/binary_data/binary_data.tar.gz), скачанный c сайта Tarantool.
-  ```
-
-(user_guide-binary_data_example-start_example)=
-## Запуск стенда и подключение к узлу 
+## Запуск стенда и подключение к узлу
 
 Для успешного запуска должны быть свободны следующие порты:
 
 * 2379
-* 3301--3308
+* 3301–3308
 * 8081, 8082
 
 Перейдите в папку с примером `binary_data/tt`:
 
 ```shell
-cd ./doc/examples/binary_data/tt
+cd examples/binary_data/tt
 ```
 
 Запустите стенд:
@@ -65,9 +60,9 @@ make start
   - 2 роутера;
   - 2 набора реплик по 3 хранилища;
 - кластера etcd из 3 узлов;
-- 1 узла [Tarantool Cluster Manager](getting_started-tcm) (TCM).
+- 1 узла [Tarantool Cluster Manager](https://www.tarantool.io/docs/tdb/ru/3_x/getting_started#getting_started-tcm) (TCM).
 
-После запуска должны работать все контейнеры, кроме [init_host](admin_guide-deploy_docker_compose-init_host). 
+После запуска должны работать все контейнеры, кроме [init_host](../up_with_docker_compose/deploy_docker_compose.md#контейнер-init_host).
 
 Также после запуска кластера становится доступен веб-интерфейс TCM.
 Для входа в TCM откройте в браузере адрес [http://localhost:8081](http://localhost:8081).
@@ -78,14 +73,13 @@ make start
 
 В TCM откройте вкладку **Tuples**. Убедитесь, что в списке есть спейс `my_files`.
 
-(user_guide-binary_data_example-write_data)=
 ## Запись бинарных данных
 
 Чтобы продемонстрировать запись бинарных данных в шардированный спейс, в примере используется приложение на языке Go.
 
 Откройте вторую вкладку локального терминала и перейдите в директорию с приложением:
 ```shell
-cd ./doc/examples/binary_data/go
+cd examples/binary_data/go
 ```
 
 Запустите Go-приложение:
@@ -98,7 +92,6 @@ go run main.go
 Чтобы проверить записанные данные, в TCM перейдите на вкладку **Tuples** и выберите в списке спейс `my_files`.
 Откроется новая вкладка с содержимым кортежей спейса `my_files`.
 
-(user_guide-binary_data_example-read_data)=
 ## Чтение бинарных данных
 
 Запущенная Go-программа является также веб-сервером, слушающим порт 8082.
@@ -111,13 +104,11 @@ go run main.go
 http://localhost:8082/Dunkan.jpg
 ```
 
-(user_guide-binary_data_example-about_size)=
 ## Размер бинарных данных
 
 Если размер бинарных данных большой, увеличьте максимально возможный размер кортежа перед запуском экземпляра.
 Задать такой размер можно с помощью переменной окружения `TT_MEMTX_MAX_TUPLE_SIZE`.
 
-(user_guide-binary_data_example-stop_example)=
 ## Остановка стенда
 
 Для остановки стенда:
@@ -125,7 +116,7 @@ http://localhost:8082/Dunkan.jpg
 * В первом локальном терминале вернитесь в директорию `binary_data/tt`:
 
   ```shell
-  cd ./doc/examples/binary_data/tt
+  cd examples/binary_data/tt
   ```
 
   Выполните следующую команду:
