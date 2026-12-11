@@ -27,11 +27,12 @@
 * утилита [tt CLI](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install_tt);
 * исходные файлы примера `migration_extend_space_pk`.
 
-> [!NOTE]
+>[!NOTE]
 >  Есть два способа получить исходные файлы примера:
->  * Репозиторий [github.com/tarantool/tarantooldb-examples](https://github.com/tarantool/tarantooldb-examples/tree/release-3x/master).
+>  * Репозиторий [github.com/tarantool/tarantooldb-examples](../../).
 >    Пример `migration_extend_space_pk` расположен в директории `examples/migration_extend_space_pk`.
->  * Отдельный архив [migration_extend_space_pk.zip](https://download-directory.github.io/?url=https%3A%2F%2Fgithub.com%2Ftarantool%2Ftarantooldb-examples%2Ftree%2Frelease-3x%2Fmaster%2Fexamples%2Fmigration_extend_space_pk&filename=migration_extend_space_pk), скачанный из этого репозитория.
+>  * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>    В архиве пример `migration_extend_space_pk` расположен в директории `examples/migration_extend_space_pk`.
 
 ## Схема данных
 
@@ -196,7 +197,7 @@ tarantool-router-msk:3301> crud.delete('bands', 35)
 
 ### Выполнение миграции
 
-> [!NOTE]
+>[!NOTE]
 > * Миграция в этом примере реализована путем создания нового спейса и копирования данных в него.
 >   Для спейсов на движке memtx это приводит к удвоенному потреблению памяти этим спейсом на время миграции.
 > * При работе в режиме MVCC во время миграции может увеличиваться количество транзакций, которые завершаются конфликтом.

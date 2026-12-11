@@ -3,7 +3,7 @@
 В этом руководстве описана миграция данных в Tarantool DB с помощью метода [space:upgrade()](https://www.tarantool.io/ru/doc/latest/platform/ddl_dml/migrations/space_upgrade/).
 `space:upgrade()` позволяет вносить несовместимые изменения в формат спейса, например изменить название спейса или удалить его.
 
-> [!NOTE]
+>[!NOTE]
 > **Ограничения**
 >
 > Поля, которые используются для индексации, изменять нельзя.
@@ -30,11 +30,12 @@
 * утилита [tt CLI](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install_tt);
 * исходные файлы примера `space_upgrade`.
 
-> [!NOTE]
+>[!NOTE]
 >  Есть два способа получить исходные файлы примера:
->  * Репозиторий [github.com/tarantool/tarantooldb-examples](https://github.com/tarantool/tarantooldb-examples/tree/release-3x/master).
+>  * Репозиторий [github.com/tarantool/tarantooldb-examples](../../).
 >    Пример `space_upgrade` расположен в директории `examples/space_upgrade`.
->  * Отдельный архив [space_upgrade.zip](https://download-directory.github.io/?url=https%3A%2F%2Fgithub.com%2Ftarantool%2Ftarantooldb-examples%2Ftree%2Frelease-3x%2Fmaster%2Fexamples%2Fspace_upgrade&filename=space_upgrade), скачанный из этого репозитория.
+>  * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>    В архиве пример `space_upgrade` расположен в директории `examples/space_upgrade`.
 
 ## Схема данных
 
@@ -150,7 +151,7 @@ tt crud import \
     - `dryrun+upgrade` — запуск проверки миграции, после которой при отсутствии ошибок выполняется `upgrade`.
 - `is_async` - булевый флаг неблокируемого выполнения `space:upgrade()`.
 
-> [!NOTE]
+>[!NOTE]
 > Выполнение миграции через `space:upgrade()` может занимать продолжительное время.
 > Чтобы избежать в процессе миграции ошибок вида `TimedOut: timed out`, выполните **одно** из действий ниже:
 >

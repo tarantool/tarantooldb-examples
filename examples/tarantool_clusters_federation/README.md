@@ -3,7 +3,7 @@
 В этом руководстве показано, как запустить два независимых кластера Tarantool DB в Docker в связке с [Tarantool Clusters Federation](https://www.tarantool.io/ru/clustersfederation/doc/latest/) (TCF)
 и настроить работу репликатора между кластерами.
 
-> [!NOTE]
+>[!NOTE]
 > TCF поддерживает репликацию шардированных данных в спейсах с асинхронным режимом репликации.
 > Это означает, что передача [словарей](https://www.tarantool.io/docs/tdb/ru/3_x/user_guide/dictionary) через TCF недоступна.
 
@@ -35,11 +35,12 @@
 * приложение Docker Compose;
 * исходные файлы примера `tarantool_clusters_federation`;
 
-> [!NOTE]
+>[!NOTE]
 >  Есть два способа получить исходные файлы примера:
->  * Репозиторий [github.com/tarantool/tarantooldb-examples](https://github.com/tarantool/tarantooldb-examples/tree/release-3x/master).
+>  * Репозиторий [github.com/tarantool/tarantooldb-examples](../../).
 >    Пример `tarantool_clusters_federation` расположен в директории `examples/tarantool_clusters_federation`.
->  * Отдельный архив [tarantool_clusters_federation.zip](https://download-directory.github.io/?url=https%3A%2F%2Fgithub.com%2Ftarantool%2Ftarantooldb-examples%2Ftree%2Frelease-3x%2Fmaster%2Fexamples%2Ftarantool_clusters_federation&filename=tarantool_clusters_federation), скачанный из этого репозитория.
+>  * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>    В архиве пример `tarantool_clusters_federation` расположен в директории `examples/tarantool_clusters_federation`.
 
 ## Запуск стенда
 
