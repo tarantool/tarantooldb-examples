@@ -51,10 +51,11 @@
   Есть два способа получить исходные файлы примера:
 
   * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
-    Пример архива: `tarantooldb-documentation-3.0.0.tar.gz`.
+    Пример архива: `tarantooldb-documentation-3.1.1.tar.gz`.
     Пример `tdb_worker` расположен в таком архиве в директории `./doc/examples/tdb_worker/`.
     
-  * Отдельный архив [tdb_worker.tar.gz](https://tarantool.io/ru/tarantooldb/doc/latest/examples/tdb_worker/tdb_worker.tar.gz), скачанный c сайта Tarantool.
+  * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+    В архиве пример `tdb_worker` расположен в директории `examples/tdb_worker`.
   ```
 
 (admin_guide-tdb_worker-start_example)=

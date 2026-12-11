@@ -26,10 +26,11 @@
   Есть два способа получить исходные файлы примера:
 
   * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
-    Пример архива: `tarantooldb-documentation-3.0.0.tar.gz`.
+    Пример архива: `tarantooldb-documentation-3.1.1.tar.gz`.
     Пример `json_path` расположен в таком архиве в директории `./doc/examples/json_path/`.
     
-  * Отдельный архив [json_path.tar.gz](https://tarantool.io/ru/tarantooldb/doc/latest/examples/json_path/json_path.tar.gz), скачанный c сайта Tarantool.
+  * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+    В архиве пример `json_path` расположен в директории `examples/json_path`.
   ```
 
 (user_guide-json_path-start_example)=

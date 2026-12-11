@@ -38,10 +38,11 @@
   Есть два способа получить исходные файлы примера:
 
   * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
-    Пример архива: `tarantooldb-documentation-3.1.0.tar.gz`.
+    Пример архива: `tarantooldb-documentation-3.1.1.tar.gz`.
     Пример `healthcheck` расположен в таком архиве в директории `./doc/examples/healthcheck/`.
     
-  * Отдельный архив [healthcheck.tar.gz](https://tarantool.io/ru/tarantooldb/doc/latest/examples/healthcheck/healthcheck.tar.gz), скачанный c сайта Tarantool.
+  * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+    В архиве пример `healthcheck` расположен в директории `examples/healthcheck`.
   ```
 
 (admin_guide-healthcheck-start_example)=

@@ -39,7 +39,20 @@
 * приложение Docker Compose;
 * Go;
 * исходные файлы примера `sync_replication`.
- 
+
+  ```{admonition} Примечание
+  :class: note
+
+  Есть два способа получить исходные файлы примера:
+
+  * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
+    Пример архива: `tarantooldb-documentation-3.1.1.tar.gz`.
+    Пример `sync_replication` расположен в таком архиве в директории `./doc/examples/sync_replication/`.
+    
+  * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+    В архиве пример `sync_replication` расположен в директории `examples/sync_replication`.
+  ```
+
 (user_guide-sync_replication-start_example)=
 ## Запуск стенда
 

@@ -45,10 +45,11 @@
   Есть два способа получить исходные файлы примера:
 
   * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
-    Пример архива: `tarantooldb-documentation-3.0.0.tar.gz`.
+    Пример архива: `tarantooldb-documentation-3.1.1.tar.gz`.
     Пример `go_balancer` расположен в таком архиве в директории `./doc/examples/go_balancer/`.
     
-  * Отдельный архив [go_balancer.tar.gz](https://tarantool.io/ru/tarantooldb/doc/latest/examples/go_balancer/go_balancer.tar.gz), скачанный c сайта Tarantool.
+  * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+    В архиве пример `go_balancer` расположен в директории `examples/go_balancer`.
   ```
  
 (user_guide-go_balancer-start_example)=

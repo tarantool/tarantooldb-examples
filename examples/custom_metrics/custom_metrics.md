@@ -27,7 +27,20 @@
 * установленные [Docker-образы](install_docker-image) Tarantool DB, Prometheus и Grafana;
 * приложение Docker Compose;
 * исходные файлы примера `custom_metrics`.
- 
+
+  ```{admonition} Примечание
+  :class: note
+
+  Есть два способа получить исходные файлы примера:
+
+  * Архив с полной документацией Tarantool DB, полученный по почте или скачанный в [личном кабинете tarantool.io](https://www.tarantool.io/en/accounts/customer_zone/packages/tarantooldb/release/documentation).
+    Пример архива: `tarantooldb-documentation-3.1.1.tar.gz`.
+    Пример `custom_metrics` расположен в таком архиве в директории `./doc/examples/custom_metrics/`.
+    
+  * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+    В архиве пример `custom_metrics` расположен в директории `examples/custom_metrics`.
+  ```
+
 (admin_guide-custom_metrics-start_example)=
 ## Запуск стенда
 
