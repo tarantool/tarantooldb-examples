@@ -48,11 +48,12 @@
 * файлы сертификатов. Чтобы сгенерировать их, выполните команду `certs/gen.sh`;
 * исходные файлы примера `traffic_encryption`.
 
-> [!NOTE]
+>[!NOTE]
 >  Есть два способа получить исходные файлы примера:
->  * Репозиторий [github.com/tarantool/tarantooldb-examples](https://github.com/tarantool/tarantooldb-examples/tree/release-3x/master).
+>  * Репозиторий [github.com/tarantool/tarantooldb-examples](../../).
 >    Пример `traffic_encryption` расположен в директории `examples/traffic_encryption`.
->  * Отдельный архив [traffic_encryption.zip](https://download-directory.github.io/?url=https%3A%2F%2Fgithub.com%2Ftarantool%2Ftarantooldb-examples%2Ftree%2Frelease-3x%2Fmaster%2Fexamples%2Ftraffic_encryption&filename=traffic_encryption), скачанный из этого репозитория.
+>  * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>    В архиве пример `traffic_encryption` расположен в директории `examples/traffic_encryption`.
 
 ## Используемые файлы
 
@@ -568,7 +569,7 @@ box.schema.func.call('get_name_by_uri', 'admin:secret-cluster-cookie@tarantool-s
 
 Функция возвращает имя экземпляра: `storage-1-spb`.
 
-> [!NOTE]
+>[!NOTE]
 > На запуск кластера может уйти несколько десятков секунд, поэтому
 > миграции появятся не сразу.
 

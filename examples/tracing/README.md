@@ -24,11 +24,12 @@
 * сервис для сбора данных трассировки [Jaeger](https://www.jaegertracing.io/);
 * исходные файлы примера `tracing`.
 
-> [!NOTE]
+>[!NOTE]
 >  Есть два способа получить исходные файлы примера:
->  * Репозиторий [github.com/tarantool/tarantooldb-examples](https://github.com/tarantool/tarantooldb-examples/tree/release-3x/master).
+>  * Репозиторий [github.com/tarantool/tarantooldb-examples](../../).
 >    Пример `tracing` расположен в директории `examples/tracing`.
->  * Отдельный архив [tracing.zip](https://download-directory.github.io/?url=https%3A%2F%2Fgithub.com%2Ftarantool%2Ftarantooldb-examples%2Ftree%2Frelease-3x%2Fmaster%2Fexamples%2Ftracing&filename=tracing), скачанный из этого репозитория.
+>  * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>    В архиве пример `tracing` расположен в директории `examples/tracing`.
 
 ## Запуск стенда
 

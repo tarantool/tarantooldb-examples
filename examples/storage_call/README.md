@@ -31,11 +31,12 @@
 * утилита [tt CLI](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install_tt);
 * исходные файлы примера `storage_call`.
 
-> [!NOTE]
-> Есть два способа получить исходные файлы примера:
-> * Репозиторий [github.com/tarantool/tarantooldb-examples](https://github.com/tarantool/tarantooldb-examples/tree/release-3x/master).
->   Пример `storage_call` расположен в директории `examples/storage_call`.
-> * Отдельный архив [storage_call.zip](https://download-directory.github.io/?url=https%3A%2F%2Fgithub.com%2Ftarantool%2Ftarantooldb-examples%2Ftree%2Frelease-3x%2Fmaster%2Fexamples%2Fstorage_call&filename=storage_call), скачанный из этого репозитория.
+>[!NOTE]
+>  Есть два способа получить исходные файлы примера:
+>  * Репозиторий [github.com/tarantool/tarantooldb-examples](../../).
+>    Пример `storage_call` расположен в директории `examples/storage_call`.
+>  * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>    В архиве пример `storage_call` расположен в директории `examples/storage_call`.
 
 ## Используемые файлы
 

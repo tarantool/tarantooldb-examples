@@ -7,7 +7,7 @@
 
 Смотрите также: [Запуск кластера без централизованной конфигурации](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install/install_docker/deploy_without_etcd).
 
-> [!NOTE]
+>[!NOTE]
 > Развертывание Tarantool DB через Docker-образ используется в ознакомительных целях и
 > рассчитано для использования в примерах документации и при тестировании.
 > Для целевого развертывания используйте [Ansible Tarantool Enterprise](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install/install_ate#install_guide-ate).
@@ -27,11 +27,12 @@
 * приложение Docker Compose;
 * исходные файлы примера `tdb_as_config_storage`.
 
-> [!NOTE]
+>[!NOTE]
 >  Есть два способа получить исходные файлы примера:
->  * Репозиторий [github.com/tarantool/tarantooldb-examples](https://github.com/tarantool/tarantooldb-examples/tree/release-3x/master).
+>  * Репозиторий [github.com/tarantool/tarantooldb-examples](../../).
 >    Пример `tdb_as_config_storage` расположен в директории `examples/tdb_as_config_storage`.
->  * Отдельный архив [tdb_as_config_storage.zip](https://download-directory.github.io/?url=https%3A%2F%2Fgithub.com%2Ftarantool%2Ftarantooldb-examples%2Ftree%2Frelease-3x%2Fmaster%2Fexamples%2Ftdb_as_config_storage&filename=tdb_as_config_storage), скачанный из этого репозитория.
+>  * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>    В архиве пример `tdb_as_config_storage` расположен в директории `examples/tdb_as_config_storage`.
 
 ## Запуск стенда
 

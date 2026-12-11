@@ -30,11 +30,12 @@
 * приложение curl;
 * исходные файлы примера `healthcheck`.
 
-> [!NOTE]
+>[!NOTE]
 >  Есть два способа получить исходные файлы примера:
->  * Репозиторий [github.com/tarantool/tarantooldb-examples](https://github.com/tarantool/tarantooldb-examples/tree/release-3x/master).
+>  * Репозиторий [github.com/tarantool/tarantooldb-examples](../../).
 >    Пример `healthcheck` расположен в директории `examples/healthcheck`.
->  * Отдельный архив [healthcheck.zip](https://download-directory.github.io/?url=https%3A%2F%2Fgithub.com%2Ftarantool%2Ftarantooldb-examples%2Ftree%2Frelease-3x%2Fmaster%2Fexamples%2Fhealthcheck&filename=healthcheck), скачанный из этого репозитория.
+>  * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>    В архиве пример `healthcheck` расположен в директории `examples/healthcheck`.
 
 ## Запуск стенда
 

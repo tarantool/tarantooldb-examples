@@ -26,11 +26,12 @@
 * приложение Docker Compose;
 * исходные файлы примера `custom_metrics`.
 
-> [!NOTE]
+>[!NOTE]
 >  Есть два способа получить исходные файлы примера:
->  * Репозиторий [github.com/tarantool/tarantooldb-examples](https://github.com/tarantool/tarantooldb-examples/tree/release-3x/master).
+>  * Репозиторий [github.com/tarantool/tarantooldb-examples](../../).
 >    Пример `custom_metrics` расположен в директории `examples/custom_metrics`.
->  * Отдельный архив [custom_metrics.zip](https://download-directory.github.io/?url=https%3A%2F%2Fgithub.com%2Ftarantool%2Ftarantooldb-examples%2Ftree%2Frelease-3x%2Fmaster%2Fexamples%2Fcustom_metrics&filename=custom_metrics), скачанный из этого репозитория.
+>  * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>    В архиве пример `custom_metrics` расположен в директории `examples/custom_metrics`.
 
 ## Запуск стенда
 

@@ -20,11 +20,12 @@
 * утилита tt CLI;
 * исходные файлы примера `up_with_tt`.
 
-> [!NOTE]
+>[!NOTE]
 >  Есть два способа получить исходные файлы примера:
->  * Репозиторий [github.com/tarantool/tarantooldb-examples](https://github.com/tarantool/tarantooldb-examples/tree/release-3x/master).
+>  * Репозиторий [github.com/tarantool/tarantooldb-examples](../../).
 >    Пример `up_with_tt` расположен в директории `examples/up_with_tt`.
->  * Отдельный архив [up_with_tt.zip](https://download-directory.github.io/?url=https%3A%2F%2Fgithub.com%2Ftarantool%2Ftarantooldb-examples%2Ftree%2Frelease-3x%2Fmaster%2Fexamples%2Fup_with_tt&filename=up_with_tt), скачанный из этого репозитория.
+>  * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>    В архиве пример `up_with_tt` расположен в директории `examples/up_with_tt`.
 
 ## Используемые файлы
 

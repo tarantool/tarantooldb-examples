@@ -58,11 +58,12 @@ credentials:
 - утилита [tt CLI](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install_tt);
 - исходные файлы примера `dictionary_user`.
 
-> [!NOTE]
+>[!NOTE]
 >  Есть два способа получить исходные файлы примера:
->  * Репозиторий [github.com/tarantool/tarantooldb-examples](https://github.com/tarantool/tarantooldb-examples/tree/release-3x/master).
+>  * Репозиторий [github.com/tarantool/tarantooldb-examples](../../).
 >    Пример `dictionary_user` расположен в директории `examples/dictionary_user`.
->  * Отдельный архив [dictionary_user.zip](https://download-directory.github.io/?url=https%3A%2F%2Fgithub.com%2Ftarantool%2Ftarantooldb-examples%2Ftree%2Frelease-3x%2Fmaster%2Fexamples%2Fdictionary_user&filename=dictionary_user), скачанный из этого репозитория.
+>  * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>    В архиве пример `dictionary_user` расположен в директории `examples/dictionary_user`.
 
 ## Запуск стенда и подключение к узлам
 
@@ -206,7 +207,7 @@ categories,7,Subscriptions,44444444-4444-4444-4444-444444444444,1766583269000000
 например добавить новые строки или изменить существующие значения.
 Этот шаг выполняется **вне Tarantool** и не требует доступа к кластеру.
 
-> [!CAUTION]
+>[!CAUTION]
 > При редактировании CSV-файлов вручную **не рекомендуется** менять существующие
 > значения `uuid` и `vclock`, если нет полного понимания последствий такого решения.
 

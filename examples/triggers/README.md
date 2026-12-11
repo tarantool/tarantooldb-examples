@@ -3,7 +3,7 @@
 В этом руководстве показано, как настроить [конфигурацию мастер-мастер](https://www.tarantool.io/ru/doc/latest/platform/replication/repl_architecture/#replication-roles-master-and-replica),
 а также установить персистентный триггер для разрешения конфликта репликации.
 
-> [!CAUTION]
+>[!CAUTION]
 > В Tarantool DB **не поддерживается** схема репликации мастер-мастер.
 > Пример ниже приведен только в ознакомительных целях.
 >
@@ -30,11 +30,12 @@
 * приложение Docker Compose;
 * исходные файлы примера `triggers`.
 
-> [!NOTE]
+>[!NOTE]
 >  Есть два способа получить исходные файлы примера:
->  * Репозиторий [github.com/tarantool/tarantooldb-examples](https://github.com/tarantool/tarantooldb-examples/tree/release-3x/master).
+>  * Репозиторий [github.com/tarantool/tarantooldb-examples](../../).
 >    Пример `triggers` расположен в директории `examples/triggers`.
->  * Отдельный архив [triggers.zip](https://download-directory.github.io/?url=https%3A%2F%2Fgithub.com%2Ftarantool%2Ftarantooldb-examples%2Ftree%2Frelease-3x%2Fmaster%2Fexamples%2Ftriggers&filename=triggers), скачанный из этого репозитория.
+>  * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>    В архиве пример `triggers` расположен в директории `examples/triggers`.
 
 ## Запуск стенда и подключение к узлам
 

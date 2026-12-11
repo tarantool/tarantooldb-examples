@@ -25,12 +25,12 @@
 * утилита `curl` для проверки готовности шлюза;
 * исходные файлы примера `grpc_gateway_tls`.
 
-> [!NOTE]
-> Есть два способа получить исходные файлы примера:
->
-> * Репозиторий [github.com/tarantool/tarantooldb-examples](https://github.com/tarantool/tarantooldb-examples/tree/release-3x/master).
->   Пример `grpc_gateway_tls` расположен в директории `examples/grpc_gateway_tls`.
-> * Отдельный архив [grpc_gateway_tls.zip](https://download-directory.github.io/?url=https%3A%2F%2Fgithub.com%2Ftarantool%2Ftarantooldb-examples%2Ftree%2Frelease-3x%2Fmaster%2Fexamples%2Fgrpc_gateway_tls&filename=grpc_gateway_tls), скачанный из этого репозитория.
+>[!NOTE]
+>  Есть два способа получить исходные файлы примера:
+>  * Репозиторий [github.com/tarantool/tarantooldb-examples](../../).
+>    Пример `grpc_gateway_tls` расположен в директории `examples/grpc_gateway_tls`.
+>  * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>    В архиве пример `grpc_gateway_tls` расположен в директории `examples/grpc_gateway_tls`.
 
 ## Запуск стенда
 

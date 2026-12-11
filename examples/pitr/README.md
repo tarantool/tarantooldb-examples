@@ -37,11 +37,12 @@
 * утилита [tt CLI](https://www.tarantool.io/docs/tdb/ru/3_x/install_and_upgrade/install_tt);
 * утилита [jq](https://jqlang.github.io/jq/) для разбора `plan.json` в скриптах-оркестраторах.
 
-> [!NOTE]
-> Есть два способа получить исходные файлы примера:
-> * Репозиторий [github.com/tarantool/tarantooldb-examples](https://github.com/tarantool/tarantooldb-examples/tree/release-3x/master).
->   Пример `pitr` расположен в директории `examples/pitr`.
-> * Отдельный архив [pitr.zip](https://download-directory.github.io/?url=https%3A%2F%2Fgithub.com%2Ftarantool%2Ftarantooldb-examples%2Ftree%2Frelease-3x%2Fmaster%2Fexamples%2Fpitr&filename=pitr), скачанный из этого репозитория.
+>[!NOTE]
+>  Есть два способа получить исходные файлы примера:
+>  * Репозиторий [github.com/tarantool/tarantooldb-examples](../../).
+>    Пример `pitr` расположен в директории `examples/pitr`.
+>  * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>    В архиве пример `pitr` расположен в директории `examples/pitr`.
 
 ## Запуск стенда
 
@@ -129,7 +130,7 @@ make start
 * **данные экземпляров** — снимки данных и WAL Tarantool, в именованных томах `*-data`,
   смонтированных в `manager` под путями `/data/<экземпляр>`.
 
-> [!NOTE]
+>[!NOTE]
 > Общие тома используются здесь для упрощения примера. В промышленной эксплуатации узлы и менеджер — это отдельные
 > машины, и локальные архивы между ними переносятся по SSH, а данные экземпляров
 > находятся на самих узлах. Точно так же `--backup-storage` указывает здесь на файловое

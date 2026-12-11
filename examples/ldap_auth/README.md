@@ -11,7 +11,7 @@
 работают через SSL/TLS с двусторонней аутентификацией (mTLS), а LDAP-обработчики
 обращаются к каталогам по LDAPS с проверкой сертификата каталога.
 
-> [!IMPORTANT]
+>[!IMPORTANT]
 > Пример упрощает настройку ради наглядности и не подходит в текущем виде для промышленной эксплуатации:
 > пароли и DN сервисных аккаунтов лежат в конфигурационных файлах примера.
 >
@@ -54,7 +54,7 @@
   `openssl@3` в Homebrew на macOS);
 * свободные порты 2379 и 3301.
 
-> [!IMPORTANT]
+>[!IMPORTANT]
 > `go-tlsdialer` v1.0.2 зависит от `go-openssl` v1.2.1, который не собирается
 > с OpenSSL 4.x. В macOS с Homebrew по умолчанию устанавливается OpenSSL 4.x.
 > Установите `openssl@3` (`brew install openssl@3`) и передайте пути к нему
@@ -66,11 +66,12 @@
 > go -C ./go run main.go
 > ```
 
-> [!NOTE]
-> Есть два способа получить исходные файлы примера:
-> * Репозиторий [tarantool/tarantooldb-examples](https://github.com/tarantool/tarantooldb-examples/tree/release-3x/master).
->   Пример `ldap_auth` расположен в директории `examples/ldap_auth`.
-> * Отдельный архив [ldap_auth.zip](https://download-directory.github.io/?url=https%3A%2F%2Fgithub.com%2Ftarantool%2Ftarantooldb-examples%2Ftree%2Frelease-3x%2Fmaster%2Fexamples%2Fldap_auth&filename=ldap_auth), скачанный из этого репозитория.
+>[!NOTE]
+>  Есть два способа получить исходные файлы примера:
+>  * Репозиторий [github.com/tarantool/tarantooldb-examples](../../).
+>    Пример `ldap_auth` расположен в директории `examples/ldap_auth`.
+>  * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>    В архиве пример `ldap_auth` расположен в директории `examples/ldap_auth`.
 
 ## Используемые файлы
 
@@ -349,7 +350,7 @@ bob: crud.select выполнен успешно, строк в спейсе ord
 
 Число строк в выводе `crud.select` зависит от количества запусков программы, поскольку `bob` при каждом запуске добавляет новый заказ.
 
-> [!NOTE]
+>[!NOTE]
 > При каждом подключении `go-tarantool` печатает служебную строку вида
 > `tarantool: connection ... got unexpected request ID (2) in response (probably
 > cancelled request)` — это известная особенность рукопожатия pap-sha256

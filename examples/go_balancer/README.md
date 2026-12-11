@@ -11,7 +11,7 @@
 * [Prometheus](https://prometheus.io/) — сбор и хранение метрик;
 * [Grafana](https://grafana.com/) — визуализация метрик.
 
-> [!NOTE]
+>[!NOTE]
 > Пример стенда с [Telegraf](https://www.influxdata.com/time-series-platform/telegraf/) и [InfluxDB](https://www.influxdata.com/)
 > приведен в разделе [Балансировщик запросов к роутерам через Java-коннектор](https://www.tarantool.io/docs/tdb/ru/3_x/user_guide/connectors/java/connectors_java_balancer).
 
@@ -34,11 +34,12 @@
 * Go;
 * исходные файлы примера `go_balancer`.
 
-> [!NOTE]
+>[!NOTE]
 >  Есть два способа получить исходные файлы примера:
->  * Репозиторий [github.com/tarantool/tarantooldb-examples](https://github.com/tarantool/tarantooldb-examples/tree/release-3x/master).
+>  * Репозиторий [github.com/tarantool/tarantooldb-examples](../../).
 >    Пример `go_balancer` расположен в директории `examples/go_balancer`.
->  * Отдельный архив [go_balancer.zip](https://download-directory.github.io/?url=https%3A%2F%2Fgithub.com%2Ftarantool%2Ftarantooldb-examples%2Ftree%2Frelease-3x%2Fmaster%2Fexamples%2Fgo_balancer&filename=go_balancer), скачанный из этого репозитория.
+>  * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>    В архиве пример `go_balancer` расположен в директории `examples/go_balancer`.
 
 ## Запуск стенда
 

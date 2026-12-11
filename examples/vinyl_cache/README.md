@@ -36,11 +36,12 @@
 * приложение Docker Compose;
 * исходные файлы примера `vinyl_cache`.
 
-> [!NOTE]
+>[!NOTE]
 >  Есть два способа получить исходные файлы примера:
->  * Репозиторий [github.com/tarantool/tarantooldb-examples](https://github.com/tarantool/tarantooldb-examples/tree/release-3x/master).
+>  * Репозиторий [github.com/tarantool/tarantooldb-examples](../../).
 >    Пример `vinyl_cache` расположен в директории `examples/vinyl_cache`.
->  * Отдельный архив [vinyl_cache.zip](https://download-directory.github.io/?url=https%3A%2F%2Fgithub.com%2Ftarantool%2Ftarantooldb-examples%2Ftree%2Frelease-3x%2Fmaster%2Fexamples%2Fvinyl_cache&filename=vinyl_cache), скачанный из этого репозитория.
+>  * Отдельный архив с исходными файлами всех примеров нужной версии. Как скачать архив, см. в [README репозитория](../../README.md).
+>    В архиве пример `vinyl_cache` расположен в директории `examples/vinyl_cache`.
 
 ## Запуск стенда
 
@@ -344,7 +345,7 @@ box.func.bench_scattered:call()
 Разница во времени с включённым и выключенным кэшем минимальна. Это означает, что кэш, размер которого меньше рабочего набора данных,
 не даёт выигрыша — его поведение неотличимо от полного отсутствия кэша.
 
-> [!NOTE]
+>[!NOTE]
 > Кэш кортежей эффективен только тогда, когда есть **горячий набор** данных, который помещается в кэш целиком. При равномерных обращениях ко всему набору данных, превышающему
 > размер кэша, кэш не приносит пользы.
 
